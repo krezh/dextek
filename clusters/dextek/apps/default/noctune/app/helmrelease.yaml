@@ -25,7 +25,7 @@ spec:
           app:
             image:
               repository: ghcr.io/krezh/noctune
-              tag: 0.3.2@sha256:74d327e41bb76722a6d53b0a39efdbc39d315730e953c64f18bbb1678fb827ee
+              tag: 0.3.3@sha256:b6f82bae58b5c6be6896ca0203e8a27ee712ae24f58a7e206da78f80869ae133
             env:
               WEB_LISTEN_ADDR: ":8080"
               WEB_PUBLIC_URL: "https://alfred.plexuz.xyz"
