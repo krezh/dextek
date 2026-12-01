@@ -5,7 +5,7 @@ kind: RenovateJob
 metadata:
   name: github
 spec:
-  image: ghcr.io/krezh/renovate-nix:45.6.4@sha256:0530816eb17dafd7daadce1ef0a47cae2880d842773207c2611c2d5f78e44a55
+  image: ghcr.io/krezh/renovate-nix:45.6.6@sha256:fe5382946b4c18d6f73c3a94460718261ec2c0b4ce9803ab859ecdf6937bd2b9
   discoverTopics:
     - renovate
   discoveryFilters:
