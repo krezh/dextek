@@ -11,7 +11,7 @@ terraform {
     }
     infisical = {
       source  = "Infisical/infisical"
-      version = "0.20.27"
+      version = "0.20.28"
     }
   }
   required_version = ">= 1.3.0"
