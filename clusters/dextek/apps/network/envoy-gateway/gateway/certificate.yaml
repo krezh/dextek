@@ -9,11 +9,14 @@ spec:
   dnsNames:
     - "plexuz.xyz"
     - "*.plexuz.xyz"
+  duration: 160h
   issuerRef:
     name: letsencrypt
     kind: ClusterIssuer
     group: cert-manager.io
   privateKey:
-    algorithm: RSA
-    size: 4096
+    algorithm: ECDSA
+    size: 384
     rotationPolicy: Always
+  usages:
+    - digital signature

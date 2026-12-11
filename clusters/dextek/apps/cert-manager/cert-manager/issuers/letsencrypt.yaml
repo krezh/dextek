@@ -6,6 +6,7 @@ metadata:
   name: letsencrypt
 spec:
   acme:
+    profile: shortlived
     server: https://acme-v02.api.letsencrypt.org/directory
     privateKeySecretRef:
       name: letsencrypt-privkey
@@ -22,6 +23,7 @@ metadata:
   name: letsencrypt-staging
 spec:
   acme:
+    profile: shortlived
     server: https://acme-staging-v02.api.letsencrypt.org/directory
     privateKeySecretRef:
       name: letsencrypt-staging-privkey
