@@ -78,6 +78,7 @@ spec:
       timescaledb.telemetry_level: "off"
       timescaledb.max_tuples_decompressed_per_dml_transaction: "0"
       search_path: '"$user", public, vchord'
+      ssl_groups: "X25519MLKEM768:X25519:prime256v1"
 
     extensions:
       - name: vchord

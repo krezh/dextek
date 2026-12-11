@@ -57,6 +57,10 @@
 }
 
 twnl.plexuz.xyz {
+  tls {
+    protocols tls1.3
+    curves x25519mlkem768 x25519 secp256r1
+  }
   log
   reverse_proxy towonel-node:8443
 }
