@@ -26,7 +26,7 @@ spec:
           app:
             image:
               repository: ghcr.io/stubbedev/xilo
-              tag: 2.0.3@sha256:1674bd27209dc0e6110fc708148c1d8605c6de0934864843bb88bbaedbddd151
+              tag: 2.0.4@sha256:c7bd3b7ee77e1b9cc2718b1109b2db7aeaeb697de40f2ad631d855586d8c87b8
             env:
               XILO_DATABASE_URL:
                 valueFrom:
