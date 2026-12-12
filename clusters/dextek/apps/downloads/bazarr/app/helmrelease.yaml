@@ -34,7 +34,7 @@ spec:
                 cpu: 43m
                 memory: 313M
               limits:
-                memory: 843M
+                memory: 1G
           subcleaner:
             image:
               repository: registry.k8s.io/git-sync/git-sync
