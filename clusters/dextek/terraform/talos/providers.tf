@@ -9,7 +9,7 @@ terraform {
   required_providers {
     infisical = {
       source  = "Infisical/infisical"
-      version = "0.20.32"
+      version = "0.20.33"
     }
     matchbox = {
       source  = "poseidon/matchbox"
