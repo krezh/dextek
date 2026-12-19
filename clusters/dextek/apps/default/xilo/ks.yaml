@@ -13,6 +13,7 @@ spec:
   dependsOn:
     - name: cnpg-cluster
     - name: external-secrets-stores
+    - name: kopiur-repository
   path: ./clusters/dextek/apps/default/xilo/app
   prune: true
   sourceRef:
@@ -24,6 +25,11 @@ spec:
   timeout: 15m
   components:
     - ../../../../../shared/components/cnpg/cert
+    - ../../../../../shared/components/kopiur/backup
   postBuild:
     substitute:
       APP: *app
+      KOPIUR_CAPACITY: 300Gi
+      KOPIUR_ACCESSMODES: ReadWriteMany
+      KOPIUR_STORAGECLASS: ceph-filesystem
+      KOPIUR_SNAPSHOTCLASS: csi-ceph-filesystem

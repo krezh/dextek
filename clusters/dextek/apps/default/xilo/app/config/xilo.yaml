@@ -14,21 +14,22 @@ smtp:
   password: ""
   from: ""
 
+self_service: false
 multi_tenant: false
 
 admin:
   password: "" # XILO_ADMIN_PASSWORD (xilo-secret) supplies this.
 
 storage:
-  backend: s3
+  backend: local
   local:
-    root: ""
+    root: /data/storage
   s3:
-    endpoint: "s3.fast.plexuz.xyz"
-    bucket: "xilo"
-    region: "garage"
-    access_key: "" # XILO_S3_ACCESS_KEY (xilo-secret) supplies this.
-    secret_key: "" # XILO_S3_SECRET_KEY (xilo-secret) supplies this.
+    endpoint: ""
+    bucket: ""
+    region: ""
+    access_key: ""
+    secret_key: ""
     insecure: false
 
 storages: {}
@@ -48,6 +49,12 @@ gc:
   retention: ""
   grace: "1h"
   audit_retention: ""
+  min_free: ""
+
+fsck:
+  interval: ""
+  content: false
+  repair: false
 
 parallelism: 0
 
