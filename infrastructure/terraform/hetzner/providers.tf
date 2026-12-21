@@ -13,7 +13,7 @@ terraform {
     }
     infisical = {
       source  = "Infisical/infisical"
-      version = "0.20.35"
+      version = "0.20.37"
     }
     docker = {
       source  = "kreuzwerker/docker"
