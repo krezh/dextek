@@ -51,31 +51,24 @@ resource "ssh_resource" "crowdsec_config" {
   for_each = fileset("${path.module}/config/crowdsec", "**")
 
   triggers = {
-    content = file("${path.module}/config/crowdsec/${each.value}")
+    content     = file("${path.module}/config/crowdsec/${each.value}")
+    destination = "/opt/crowdsec/${each.value}"
   }
 
   host        = hcloud_server.towonel.ipv4_address
   user        = var.ssh_user
   private_key = local.ssh_key
 
-  pre_commands = ["mkdir -p /opt/crowdsec/${dirname(each.value)}"]
+  pre_commands = [
+    "mkdir -p /opt/crowdsec/${dirname(each.value)}",
+    "if [ -d /opt/crowdsec/${each.value} ]; then rmdir /opt/crowdsec/${each.value}; fi",
+  ]
 
   file {
     content     = file("${path.module}/config/crowdsec/${each.value}")
     destination = "/opt/crowdsec/${each.value}"
     permissions = "0644"
   }
-}
-
-resource "ssh_resource" "crowdsec_config_cleanup" {
-  for_each = fileset("${path.module}/config/crowdsec", "**")
-
-  when        = "destroy"
-  host        = hcloud_server.towonel.ipv4_address
-  user        = var.ssh_user
-  private_key = local.ssh_key
-
-  commands = ["rm -f /opt/crowdsec/${each.value}"]
 }
 
 resource "docker_container" "crowdsec" {
@@ -138,10 +131,11 @@ resource "docker_container" "crowdsec" {
     read_only      = true
   }
 
-  volumes {
-    host_path      = "/opt/crowdsec/config/config.yaml.local"
-    container_path = "/etc/crowdsec/config.yaml.local"
-    read_only      = true
+  mounts {
+    type      = "bind"
+    source    = "/opt/crowdsec/config/config.yaml.local"
+    target    = "/etc/crowdsec/config.yaml.local"
+    read_only = true
   }
 
   ports {
