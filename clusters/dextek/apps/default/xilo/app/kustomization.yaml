@@ -13,3 +13,14 @@ configMapGenerator:
       - ./config/xilo.yaml
 generatorOptions:
   disableNameSuffixHash: true
+patches:
+  # Stage backups via a shallow read-only snapshot mount; a full CephFS clone of 300Gi times out and overloads ceph-mgr.
+  - target:
+      kind: SnapshotPolicy
+    patch: |
+      - op: add
+        path: /spec/staging
+        value:
+          storageClassName: ceph-filesystem-snapshot
+          accessModes:
+            - ReadOnlyMany
