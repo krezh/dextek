@@ -26,6 +26,17 @@ spec:
   components:
     - ../../../../../shared/components/cnpg/cert
     - ../../../../../shared/components/kopiur/backup
+  # Stage backups via a shallow read-only snapshot mount; a full CephFS clone of 300Gi times out and overloads ceph-mgr.
+  patches:
+    - target:
+        kind: SnapshotPolicy
+      patch: |
+        - op: add
+          path: /spec/staging
+          value:
+            storageClassName: ceph-filesystem-snapshot
+            accessModes:
+              - ReadOnlyMany
   postBuild:
     substitute:
       APP: *app

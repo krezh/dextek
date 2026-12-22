@@ -102,6 +102,12 @@ spec:
         useAllDevices: true
         useAllNodes: true
       resources:
+        mgr:
+          requests:
+            cpu: 500m
+            memory: 512Mi
+          limits:
+            memory: 2Gi
         osd:
           requests:
             cpu: 1000m
