@@ -50,6 +50,10 @@ config:
   serializeImagePulls: false
   imageGCHighThresholdPercent: 65 # below the 70% where Ceph raises MON_DISK_LOW
   imageGCLowThresholdPercent: 60
+  defaultPodSysctls:
+    net.ipv4.tcp_fastopen: "3"
+    net.ipv4.tcp_notsent_lowat: "131072"
+    net.ipv4.tcp_slow_start_after_idle: "0"
 ---
 apiVersion: v1alpha1
 kind: KubeNodeConfig
