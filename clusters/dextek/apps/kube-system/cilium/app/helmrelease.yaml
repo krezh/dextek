@@ -73,6 +73,20 @@ spec:
         static:
           enabled: true
           filePath: stdout
+          aggregationInterval: 5m
+          fieldAggregate:
+            - verdict
+            - drop_reason_desc
+            - traffic_direction
+            - node_name
+            - source.namespace
+            - source.pod_name
+            - destination.namespace
+            - destination.pod_name
+            - destination_names
+            - IP.destination
+            - l4.TCP.destination_port
+            - l4.UDP.destination_port
           allowList:
             - '{"verdict":["AUDIT"]}'
             - '{"verdict":["DROPPED"],"drop_reason_desc":["POLICY_DENIED","POLICY_DENY"]}'
