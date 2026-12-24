@@ -261,5 +261,15 @@ module "oauth_apps" {
       redirect_uri_paths = ["/oauth2/callback"]
       meta_description   = "Network traffic map"
     }
+    kguardian = {
+      app_group = "Infrastructure"
+      access_groups = [
+        data.authentik_group.superuser.id
+      ]
+      client_id          = "kguardian"
+      meta_icon          = "https://raw.githubusercontent.com/kguardian-dev/kguardian/main/docs/logo/light.svg"
+      redirect_uri_paths = ["/oauth2/callback"]
+      meta_description   = "Network policy generator"
+    }
   }
 }

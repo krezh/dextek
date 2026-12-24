@@ -19,6 +19,13 @@ discovery.kubernetes "service" {
 discovery.relabel "pod_logs" {
   targets = discovery.kubernetes.pod.targets
 
+  // kguardian logs every flow at a fixed INFO level, which floods Loki
+  rule {
+    source_labels = ["__meta_kubernetes_namespace"]
+    regex = "kguardian"
+    action = "drop"
+  }
+
   // Label creation - "namespace" field from "__meta_kubernetes_namespace"
   rule {
     source_labels = ["__meta_kubernetes_namespace"]
