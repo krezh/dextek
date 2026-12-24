@@ -1,0 +1,35 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.plexuz.xyz/cilium.io/ciliumclusterwidenetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: apps-deny-infrastructure
+spec:
+  enableDefaultDeny:
+    egress: false
+    ingress: false
+  endpointSelector:
+    matchExpressions:
+      - key: k8s:io.kubernetes.pod.namespace
+        operator: In
+        values: [default, downloads, immich, games]
+      - key: k8s:app.kubernetes.io/name
+        operator: NotIn
+        values: [home-assistant, termix]
+      - key: k8s:app.kubernetes.io/managed-by
+        operator: NotIn
+        values: [kopiur]
+  egressDeny:
+    - toEntities: [host, remote-node, kube-apiserver]
+    - toCIDR: [192.168.0.0/16, 10.10.0.0/27]
+    - toEndpoints:
+        - matchExpressions:
+            - key: k8s:io.kubernetes.pod.namespace
+              operator: In
+              values: [flux-system, kopiur-system, ci, cert-manager, cnpg-system, rook-ceph, tns-csi, monitoring, kguardian]
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+          matchExpressions:
+            - key: k8s:k8s-app
+              operator: In
+              values: [hubble-relay, hubble-ui]
