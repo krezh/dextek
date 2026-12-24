@@ -16,6 +16,12 @@ module "talos" {
     upsmonHost   = data.infisical_secrets.nut.secrets["HOST"].value
     upsmonPasswd = data.infisical_secrets.nut.secrets["PASSWORD"].value
   }
+  extra_kernel_args = [
+    "init_on_alloc=0",
+    "pcie_aspm=off",
+    "sysctl.kernel.kexec_load_disabled=1",
+    "talos.auditd.disabled=1",
+  ]
   bootstrap    = var.bootstrap
   talosconfig  = var.talosconfig
   machine_yaml = var.machine_yaml
