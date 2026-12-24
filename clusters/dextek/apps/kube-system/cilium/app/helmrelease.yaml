@@ -66,9 +66,6 @@ spec:
     policyAuditMode: true
     hubble:
       enabled: true
-      listenAddress: ""
-      tls:
-        enabled: false
       export:
         static:
           enabled: true
@@ -96,13 +93,13 @@ spec:
         dashboards:
           enabled: false
       relay:
-        enabled: false
+        enabled: true
         rollOutPods: true
         prometheus:
           serviceMonitor:
             enabled: false
       ui:
-        enabled: false
+        enabled: true
         rollOutPods: true
     envoy:
       enabled: false
