@@ -251,5 +251,15 @@ module "oauth_apps" {
       client_id          = "tracearr"
       redirect_uri_paths = ["/api/v1/auth/oauth2/callback/oidc"]
     }
+    hubble = {
+      app_group = "Infrastructure"
+      access_groups = [
+        data.authentik_group.superuser.id
+      ]
+      client_id          = "hubble"
+      meta_icon          = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/cilium.svg"
+      redirect_uri_paths = ["/oauth2/callback"]
+      meta_description   = "Network traffic map"
+    }
   }
 }

@@ -13,11 +13,12 @@ locals {
     whisparr         = "Whisparr"
     opentodo         = "OpenTodo"
     hister           = "Hister"
+    hubble           = "Hubble"
   }
 
   # Only apps whose Infisical folder doesn't exist yet. The rest use a literal
   # folder_path below, kept out of Terraform's create/destroy lifecycle.
-  oidc_missing_folders = toset(["home-assistant", "librespeed", "pinchflat", "opentodo", "hister"])
+  oidc_missing_folders = toset(["home-assistant", "librespeed", "pinchflat", "opentodo", "hister", "hubble"])
 }
 
 resource "infisical_secret_folder" "oidc_app" {
