@@ -39,6 +39,12 @@ spec:
               period: 24h
       limits_config:
         retention_period: 14d
+      rulerConfig:
+        alertmanager_url: http://alertmanager-operated.monitoring.svc.cluster.local:9093
+        storage:
+          type: local
+          local:
+            directory: /rules
     singleBinary:
       replicas: 1
       persistence:
@@ -65,4 +71,5 @@ spec:
       image:
         repository: ghcr.io/kiwigrid/k8s-sidecar
       rules:
+        folder: /rules/fake # tenant used when auth is disabled
         searchNamespace: ALL
