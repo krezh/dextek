@@ -7,9 +7,12 @@ groups:
           sum by (app_namespace, app_pod, program, started_by) (
             count_over_time(
               {namespace="kube-system", container="export-stdout"}
-                | json app_namespace="process_exec.process.pod.namespace", app_pod="process_exec.process.pod.name", program="process_exec.process.binary", started_by="process_exec.parent.binary"
+                | json app_namespace="process_exec.process.pod.namespace", app_pod="process_exec.process.pod.name", program="process_exec.process.binary", started_by="process_exec.parent.binary", args="process_exec.process.arguments"
                 | program != ""
-                | started_by !~ "(.*/)?(|sh|ash|bash|dash|zsh|ksh|busybox|catatonit|tini|dumb-init|runc|containerd-shim-runc-v2|erl_child_setup)"
+                | started_by !~ "(.*/)?(sh|ash|bash|dash|zsh|ksh|busybox|catatonit|tini|dumb-init|init|runc|containerd-shim-runc-v2|erl_child_setup|[^/]+[.]sh)"
+                | app_pod !~ "changedetection-.*" or args != `-c "cat /proc/stat 2>/dev/null | grep cpu"`
+                | app_pod !~ "pinchflat-.*" or args !~ "/app/lib/pinchflat-[^/ ]+/priv/cmd_wrapper[.]sh /tmp/pinchflat-runtime-[0-9]+/bin/yt-dlp .*"
+                | label_format started_by=`{{ if .started_by }}{{ .started_by }}{{ else }}unknown process{{ end }}`
               [5m]
             )
           ) > 0
