@@ -21,4 +21,4 @@ patches:
               supplementalGroups: [44]
             resourceClaims:
               - name: gpu
-                resourceClaimTemplateName: ${APP}-gpu
+                resourceClaimTemplateName: ${APP}-gpu-shared
