@@ -156,6 +156,11 @@ spec:
     monitoring:
       createPrometheusRules: true
       enabled: true
+      prometheusRuleOverrides:
+        CephPoolGrowthWarning:
+          expr: |-
+            (predict_linear(max by (cluster, pool_id) (ceph_pool_percent_used)[2d:5m], 3600 * 24 * 5)
+              * on (cluster, pool_id) group_right () ceph_pool_metadata) >= 95
     operatorNamespace: rook-ceph
     toolbox:
       enabled: true
