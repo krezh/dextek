@@ -91,6 +91,11 @@ variable "machine_yaml" {
   default     = false
 }
 
+variable "extra_kernel_args" {
+  description = "Additional kernel arguments for the PXE boot profile"
+  type        = list(string)
+  default     = []
+}
 
 variable "template_vars" {
   description = "Additional variables to pass to all patch file templates"

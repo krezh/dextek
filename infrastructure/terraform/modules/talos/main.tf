@@ -92,16 +92,15 @@ resource "matchbox_profile" "machine" {
   name     = "${each.value.role}-${each.value.hostname}"
   kernel   = local.factory_kernel_url
   initrd   = [local.factory_initrd_url]
-  args = [
+  args = concat([
     "initrd=initramfs-amd64.xz",
-    "init_on_alloc=1",
     "slab_nomerge",
     "pti=on",
     "printk.devkmsg=on",
     "panic=60",
     "talos.platform=${each.value.platform}",
     "talos.config=${var.matchbox.url}/ignition?mac=$${mac:hexhyp}"
-  ]
+  ], var.extra_kernel_args)
   raw_ignition = local.machine_configs[each.key]
 }
 
