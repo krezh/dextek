@@ -3,7 +3,6 @@ kind: Namespace
 metadata:
   name: default
   labels:
-    resource.kubernetes.io/admin-access: "true"
     goldilocks.fairwinds.com/enabled: "true"
   annotations:
     kopiur.home-operations.com/privileged-movers: "true"

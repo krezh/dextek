@@ -4,5 +4,4 @@ kind: Namespace
 metadata:
   name: kopiur-system
   labels:
-    resource.kubernetes.io/admin-access: "true"
     kustomize.toolkit.fluxcd.io/prune: disabled
