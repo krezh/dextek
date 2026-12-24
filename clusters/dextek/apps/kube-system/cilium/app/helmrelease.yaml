@@ -63,17 +63,20 @@ spec:
     autoDirectNodeRoutes: true
     ipv4NativeRoutingCIDR: 10.244.0.0/16
     routingMode: native
+    policyAuditMode: true
     hubble:
-      enabled: false
+      enabled: true
+      listenAddress: ""
+      tls:
+        enabled: false
+      export:
+        static:
+          enabled: true
+          filePath: stdout
+          allowList:
+            - '{"verdict":["AUDIT"]}'
+            - '{"verdict":["DROPPED"],"drop_reason_desc":["POLICY_DENIED","POLICY_DENY"]}'
       metrics:
-        enabled:
-          - dns:query
-          - drop
-          - tcp
-          - flow
-          - port-distribution
-          - icmp
-          - http
         serviceMonitor:
           enabled: false
         dashboards:
