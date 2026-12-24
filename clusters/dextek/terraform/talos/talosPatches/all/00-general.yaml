@@ -48,6 +48,8 @@ defaultRuntimeSeccompProfileEnabled: true
 config:
   maxPods: 150
   serializeImagePulls: false
+  imageGCHighThresholdPercent: 65 # below the 70% where Ceph raises MON_DISK_LOW
+  imageGCLowThresholdPercent: 60
 ---
 apiVersion: v1alpha1
 kind: KubeNodeConfig
