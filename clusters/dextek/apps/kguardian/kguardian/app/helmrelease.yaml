@@ -10,6 +10,10 @@ spec:
     kind: OCIRepository
     name: kguardian
   values:
+    broker:
+      auth:
+        enabled: true
+        existingSecret: kguardian-broker-auth
     telemetry:
       enabled: false
     syscalls:
