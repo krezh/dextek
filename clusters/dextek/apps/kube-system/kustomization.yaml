@@ -21,6 +21,7 @@ resources:
   - ./roder/ks.yaml
   - ./drm-exporter/ks.yaml
   - ./spegel/ks.yaml
+  - ./tetragon/ks.yaml
 transformers:
   - |-
     apiVersion: builtin

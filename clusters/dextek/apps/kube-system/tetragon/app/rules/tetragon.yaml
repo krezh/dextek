@@ -1,0 +1,20 @@
+---
+groups:
+  - name: tetragon
+    rules:
+      - alert: UnexpectedProcess
+        expr: |
+          sum by (app_namespace, app_pod, program, started_by) (
+            count_over_time(
+              {namespace="kube-system", container="export-stdout"}
+                | json app_namespace="process_exec.process.pod.namespace", app_pod="process_exec.process.pod.name", program="process_exec.process.binary", started_by="process_exec.parent.binary"
+                | program != ""
+                | started_by !~ "(.*/)?(|sh|ash|bash|dash|zsh|ksh|busybox|catatonit|tini|dumb-init|runc|containerd-shim-runc-v2|erl_child_setup)"
+              [5m]
+            )
+          ) > 0
+        labels:
+          severity: warning
+          category: security
+        annotations:
+          summary: "{{ $labels.started_by }} started {{ $labels.program }} in {{ $labels.app_namespace }}/{{ $labels.app_pod }}"

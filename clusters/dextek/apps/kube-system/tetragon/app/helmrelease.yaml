@@ -1,0 +1,23 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.plexuz.xyz/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: tetragon
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: tetragon
+  values:
+    tetragon:
+      clusterName: dextek
+      exportRateLimit: 60
+      exportAllowList: |-
+        {"event_set":["PROCESS_EXEC"],"namespace":["auth","default","downloads","immich"],"binary_regex":["/(ba|da|a|z|k)?sh$","/(curl|wget|nc|ncat|socat)$"]}
+      exportDenyList: |-
+        {"health_check":true}
+      fieldFilters: |-
+        {"fields":"process.binary,process.arguments,process.uid,process.pod.namespace,process.pod.name,process.pod.container.name,parent.binary","action":"INCLUDE"}
+      redactionFilters: |-
+        {"redact":["(?i)(?:password|passwd|token|secret|api[_-]?key)(?:\\s+|=|:)\\s*(\\S+)"]}
