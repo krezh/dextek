@@ -10,6 +10,15 @@ spec:
   chartRef:
     kind: OCIRepository
     name: immich
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: immich-server
+            patch: |
+              - op: remove
+                path: /spec/template/spec/resourceClaims
   values:
     defaultPodOptions:
       securityContext:
