@@ -11,6 +11,8 @@ spec:
     name: jellyfin-config
   values:
     defaultPodOptions:
+      labels:
+        access.plexuz.xyz/internet: "true"
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000

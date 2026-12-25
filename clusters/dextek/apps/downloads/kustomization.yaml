@@ -22,6 +22,7 @@ resources:
   - ./qui/ks.yaml
 components:
   - ../../../shared/components/kopiur/secret
+  - ../../../shared/components/network-isolation
 transformers:
   - |-
     apiVersion: builtin

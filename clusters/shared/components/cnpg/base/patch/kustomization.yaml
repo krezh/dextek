@@ -15,6 +15,8 @@ patches:
       spec:
         values:
           defaultPodOptions:
+            labels:
+              access.plexuz.xyz/databases: "true"
             annotations:
               k8s.ksgate.org/postgres-ready: |
                 {

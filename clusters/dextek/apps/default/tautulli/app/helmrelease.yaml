@@ -12,6 +12,8 @@ spec:
     name: tautulli
   values:
     defaultPodOptions:
+      labels:
+        access.plexuz.xyz/internet: "true"
       securityContext:
         runAsUser: 568
         runAsGroup: 568

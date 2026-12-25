@@ -11,6 +11,9 @@ spec:
     kind: OCIRepository
     name: qbittorrent
   values:
+    defaultPodOptions:
+      labels:
+        access.plexuz.xyz/internet: "true"
     controllers:
       qbittorrent:
         annotations:

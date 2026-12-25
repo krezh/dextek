@@ -10,6 +10,10 @@ spec:
     kind: OCIRepository
     name: trawl
   values:
+    defaultPodOptions:
+      labels:
+        access.plexuz.xyz/databases: "true"
+        access.plexuz.xyz/internet: "true"
     controllers:
       trawl:
         containers:

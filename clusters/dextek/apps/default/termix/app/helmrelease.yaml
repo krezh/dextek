@@ -10,6 +10,10 @@ spec:
     kind: OCIRepository
     name: termix
   values:
+    defaultPodOptions:
+      labels:
+        access.plexuz.xyz/internet: "true"
+        access.plexuz.xyz/lan: "true"
     controllers:
       termix:
         annotations:

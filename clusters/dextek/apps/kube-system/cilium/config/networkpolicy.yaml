@@ -3,33 +3,125 @@
 apiVersion: cilium.io/v2
 kind: CiliumClusterwideNetworkPolicy
 metadata:
-  name: apps-deny-infrastructure
-spec:
-  enableDefaultDeny:
-    egress: false
-    ingress: false
-  endpointSelector:
-    matchExpressions:
-      - key: k8s:io.kubernetes.pod.namespace
-        operator: In
-        values: [default, downloads, immich, games]
-      - key: k8s:app.kubernetes.io/name
-        operator: NotIn
-        values: [home-assistant, termix]
-      - key: k8s:app.kubernetes.io/managed-by
-        operator: NotIn
-        values: [kopiur]
-  egressDeny:
-    - toEntities: [host, remote-node, kube-apiserver]
-    - toCIDR: [192.168.0.0/16, 10.10.0.0/27]
-    - toEndpoints:
-        - matchExpressions:
-            - key: k8s:io.kubernetes.pod.namespace
-              operator: In
-              values: [flux-system, kopiur-system, ci, cert-manager, cnpg-system, rook-ceph, tns-csi, monitoring, kguardian]
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: kube-system
-          matchExpressions:
-            - key: k8s:k8s-app
-              operator: In
-              values: [hubble-relay, hubble-ui]
+  name: access
+specs:
+  - enableDefaultDeny:
+      ingress: false
+      egress: false
+    endpointSelector: {}
+    ingress:
+      - fromEndpoints:
+          - matchLabels:
+              k8s:io.kubernetes.pod.namespace: network
+          - matchLabels:
+              k8s:io.kubernetes.pod.namespace: monitoring
+    egress:
+      - toEndpoints:
+          - matchLabels:
+              k8s:io.kubernetes.pod.namespace: kube-system
+              k8s:k8s-app: kube-dns
+          - matchLabels:
+              k8s:io.kubernetes.pod.namespace: network
+              k8s:gateway.networking.k8s.io/gateway-name: gateway-external
+          - matchLabels:
+              k8s:io.kubernetes.pod.namespace: network
+              k8s:app.kubernetes.io/name: ingress-nginx
+  - enableDefaultDeny:
+      egress: false
+    endpointSelector:
+      matchLabels:
+        app.kubernetes.io/managed-by: kopiur
+    egress:
+      - toEntities: [all]
+  - enableDefaultDeny:
+      ingress: false
+    endpointSelector:
+      matchLabels:
+        access.plexuz.xyz/external: "true"
+    ingress:
+      - fromEntities: [world]
+  - enableDefaultDeny:
+      egress: false
+    endpointSelector:
+      matchLabels:
+        access.plexuz.xyz/internet: "true"
+    egress:
+      - toCIDRSet:
+          - cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16]
+  - enableDefaultDeny:
+      egress: false
+    endpointSelector:
+      matchLabels:
+        access.plexuz.xyz/lan: "true"
+    egress:
+      - toCIDR: [192.168.0.0/16]
+  - enableDefaultDeny:
+      egress: false
+    endpointSelector:
+      matchLabels:
+        access.plexuz.xyz/ai: "true"
+    egress:
+      - toEndpoints:
+          - matchLabels:
+              k8s:io.kubernetes.pod.namespace: ai
+  - enableDefaultDeny:
+      egress: false
+    endpointSelector:
+      matchLabels:
+        access.plexuz.xyz/auth: "true"
+    egress:
+      - toEndpoints:
+          - matchLabels:
+              k8s:io.kubernetes.pod.namespace: auth
+  - enableDefaultDeny:
+      egress: false
+    endpointSelector:
+      matchLabels:
+        access.plexuz.xyz/databases: "true"
+    egress:
+      - toEndpoints:
+          - matchLabels:
+              k8s:io.kubernetes.pod.namespace: databases
+        toPorts:
+          - ports:
+              - port: "5432"
+                protocol: TCP
+              - port: "6379"
+                protocol: TCP
+  - enableDefaultDeny:
+      egress: false
+    endpointSelector:
+      matchLabels:
+        access.plexuz.xyz/default: "true"
+    egress:
+      - toEndpoints:
+          - matchLabels:
+              k8s:io.kubernetes.pod.namespace: default
+  - enableDefaultDeny:
+      egress: false
+    endpointSelector:
+      matchLabels:
+        access.plexuz.xyz/downloads: "true"
+    egress:
+      - toEndpoints:
+          - matchLabels:
+              k8s:io.kubernetes.pod.namespace: downloads
+  - enableDefaultDeny:
+      ingress: false
+    endpointSelector:
+      matchLabels:
+        k8s:io.kubernetes.pod.namespace: default
+    ingress:
+      - fromEndpoints:
+          - matchLabels:
+              access.plexuz.xyz/default: "true"
+  - enableDefaultDeny:
+      ingress: false
+    endpointSelector:
+      matchLabels:
+        k8s:io.kubernetes.pod.namespace: downloads
+    ingress:
+      - fromEndpoints:
+          - matchLabels:
+              access.plexuz.xyz/downloads: "true"

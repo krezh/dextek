@@ -12,6 +12,9 @@ spec:
     name: prowlarr
   values:
     defaultPodOptions:
+      labels:
+        access.plexuz.xyz/default: "true"
+        access.plexuz.xyz/internet: "true"
       securityContext:
         runAsUser: 568
         runAsGroup: 568

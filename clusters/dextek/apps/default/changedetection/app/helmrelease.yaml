@@ -11,6 +11,9 @@ spec:
     kind: OCIRepository
     name: changedetection
   values:
+    defaultPodOptions:
+      labels:
+        access.plexuz.xyz/internet: "true"
     controllers:
       main:
         containers:

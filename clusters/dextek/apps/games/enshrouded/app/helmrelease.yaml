@@ -12,6 +12,9 @@ spec:
     name: enshrouded
   values:
     defaultPodOptions:
+      labels:
+        access.plexuz.xyz/external: "true"
+        access.plexuz.xyz/internet: "true"
       securityContext:
         runAsUser: 10000
         runAsGroup: 10000

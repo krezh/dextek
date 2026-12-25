@@ -11,6 +11,9 @@ spec:
     name: tracearr
   values:
     defaultPodOptions:
+      labels:
+        access.plexuz.xyz/downloads: "true"
+        access.plexuz.xyz/internet: "true"
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000

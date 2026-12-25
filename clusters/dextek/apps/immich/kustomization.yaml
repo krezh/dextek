@@ -6,6 +6,8 @@ resources:
   - ./namespace.yaml
   - ./ks.yaml
   - ../../../shared/templates/flux
+components:
+  - ../../../shared/components/network-isolation
 transformers:
   - |-
     apiVersion: builtin

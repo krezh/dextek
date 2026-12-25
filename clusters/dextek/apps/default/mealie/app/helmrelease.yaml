@@ -10,6 +10,10 @@ spec:
     kind: OCIRepository
     name: mealie
   values:
+    defaultPodOptions:
+      labels:
+        access.plexuz.xyz/ai: "true"
+        access.plexuz.xyz/internet: "true"
     controllers:
       app:
         annotations:

@@ -11,6 +11,10 @@ spec:
     kind: OCIRepository
     name: maintainerr
   values:
+    defaultPodOptions:
+      labels:
+        access.plexuz.xyz/default: "true"
+        access.plexuz.xyz/internet: "true"
     controllers:
       app:
         replicas: 0

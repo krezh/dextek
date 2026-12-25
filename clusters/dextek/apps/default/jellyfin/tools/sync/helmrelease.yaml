@@ -10,6 +10,9 @@ spec:
     kind: OCIRepository
     name: jellyfin-sync
   values:
+    defaultPodOptions:
+      labels:
+        access.plexuz.xyz/internet: "true"
     controllers:
       jellyfin-sync:
         annotations:
