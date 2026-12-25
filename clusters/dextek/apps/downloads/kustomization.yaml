@@ -5,7 +5,6 @@ kind: Kustomization
 resources:
   - ./namespace.yaml
   - ./downloads-pvc.yaml
-  - ../../../shared/templates/flux
   - ./sabnzbd/ks.yaml
   - ./qbittorrent/ks.yaml
   - ./sonarr/ks.yaml
@@ -21,6 +20,7 @@ resources:
   - ./profilarr/ks.yaml
   - ./qui/ks.yaml
 components:
+  - ../../../shared/components/flux-alerts
   - ../../../shared/components/kopiur/secret
   - ../../../shared/components/network-isolation
 transformers:

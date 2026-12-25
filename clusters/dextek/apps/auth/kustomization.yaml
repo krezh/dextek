@@ -6,7 +6,8 @@ resources:
   - ./namespace.yaml
   - ./authentik/ks.yaml
   - ./kauth/ks.yaml
-  - ../../../shared/templates/flux
+components:
+  - ../../../shared/components/flux-alerts
 transformers:
   - |-
     apiVersion: builtin

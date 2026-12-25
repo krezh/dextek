@@ -5,7 +5,6 @@ kind: Kustomization
 resources:
   - ./namespace.yaml
   - ./mutatingadmissionpolicy.yaml
-  - ../../../shared/templates/flux
   - ./cilium/ks.yaml
   - ./coredns/ks.yaml
   - ./metrics-server/ks.yaml
@@ -22,6 +21,8 @@ resources:
   - ./drm-exporter/ks.yaml
   - ./spegel/ks.yaml
   - ./tetragon/ks.yaml
+components:
+  - ../../../shared/components/flux-alerts
 transformers:
   - |-
     apiVersion: builtin

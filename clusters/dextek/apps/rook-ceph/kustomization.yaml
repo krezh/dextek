@@ -5,7 +5,8 @@ kind: Kustomization
 resources:
   - ./namespace.yaml
   - ./ks.yaml
-  - ../../../shared/templates/flux
+components:
+  - ../../../shared/components/flux-alerts
 transformers:
   - |-
     apiVersion: builtin

@@ -11,8 +11,8 @@ transformers:
       namespace: games
     unsetOnly: true
 resources:
-  - ../../../shared/templates/flux
   - ./namespace.yaml
 components:
+  - ../../../shared/components/flux-alerts
   - ../../../shared/components/kopiur/secret
   - ../../../shared/components/network-isolation

@@ -6,7 +6,8 @@ resources:
   - ./namespace.yaml
   - ./cnpg/ks.yaml
   - ./dragonfly/ks.yaml
-  - ../../../shared/templates/flux
+components:
+  - ../../../shared/components/flux-alerts
 transformers:
   - |-
     apiVersion: builtin
