@@ -5,6 +5,7 @@ kind: GrafanaDatasource
 metadata:
   name: prometheus
 spec:
+  uid: 20e84fa4-d667-4c76-b53a-ed27e188185e
   instanceSelector:
     matchLabels:
       dashboards: grafana
@@ -21,6 +22,7 @@ kind: GrafanaDatasource
 metadata:
   name: loki
 spec:
+  uid: 9ef3475c-e427-4f68-a04a-8788cad67158
   instanceSelector:
     matchLabels:
       dashboards: grafana
@@ -38,6 +40,7 @@ kind: GrafanaDatasource
 metadata:
   name: alertmanager
 spec:
+  uid: aa362e86-a4cb-4ce7-b74c-6a23581ec118
   instanceSelector:
     matchLabels:
       dashboards: grafana
