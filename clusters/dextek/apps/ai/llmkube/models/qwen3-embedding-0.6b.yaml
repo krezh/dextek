@@ -1,0 +1,48 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.plexuz.xyz/inference.llmkube.dev/model_v1alpha1.json
+apiVersion: inference.llmkube.dev/v1alpha1
+kind: Model
+metadata:
+  name: qwen3-embedding-0.6b
+spec:
+  source: https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF/resolve/main/Qwen3-Embedding-0.6B-Q8_0.gguf
+  format: gguf
+  quantization: Q8_0
+  hardware:
+    accelerator: vulkan
+    gpu:
+      enabled: true
+      vendor: intel
+      count: 1
+      layers: 99
+      resourceClaims:
+        - name: gpu
+          resourceClaimTemplateName: ${APP}-gpu-shared
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.plexuz.xyz/inference.llmkube.dev/inferenceservice_v1alpha1.json
+apiVersion: inference.llmkube.dev/v1alpha1
+kind: InferenceService
+metadata:
+  name: qwen3-embedding-0.6b
+spec:
+  modelRef: qwen3-embedding-0.6b
+  image: ghcr.io/ggml-org/llama.cpp:server-vulkan-b13709@sha256:2d028ddf1a0e282ecaf35f3e6124cbbd088690000a03dcf8f5553d2ce37b8c7c
+  replicas: 1
+  priority: batch
+  parallelSlots: 2
+  contextSize: 8192
+  batchSize: 4096
+  uBatchSize: 512
+  flashAttention: true
+  extraArgs:
+    - --embedding
+    - --pooling
+    - last
+    - --cache-ram
+    - "0"
+  resources:
+    cpu: 100m
+    memory: 4Gi
+  endpoint:
+    port: 8080
+    type: ClusterIP

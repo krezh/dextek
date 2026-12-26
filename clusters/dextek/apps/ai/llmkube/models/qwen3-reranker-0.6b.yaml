@@ -9,9 +9,15 @@ spec:
   format: gguf
   quantization: Q4_K_M
   hardware:
-    accelerator: cpu
+    accelerator: vulkan
     gpu:
-      enabled: false
+      enabled: true
+      vendor: intel
+      count: 1
+      layers: 99
+      resourceClaims:
+        - name: gpu
+          resourceClaimTemplateName: ${APP}-gpu-shared
 ---
 apiVersion: inference.llmkube.dev/v1alpha1
 kind: InferenceService
@@ -19,21 +25,24 @@ metadata:
   name: qwen3-reranker-0.6b
 spec:
   modelRef: qwen3-reranker-0.6b
-  image: ghcr.io/ggml-org/llama.cpp:server
+  image: ghcr.io/ggml-org/llama.cpp:server-vulkan-b13709@sha256:2d028ddf1a0e282ecaf35f3e6124cbbd088690000a03dcf8f5553d2ce37b8c7c
   replicas: 1
   priority: batch
   parallelSlots: 2
   contextSize: 4096
   batchSize: 4096
   uBatchSize: 1024
+  flashAttention: true
   extraArgs:
     - --reranking
     - --pooling
     - rank
     - --embedding
+    - --cache-ram
+    - "0"
   resources:
     cpu: 100m
-    memory: 12Gi
+    memory: 4Gi
   endpoint:
     port: 8080
     type: ClusterIP
