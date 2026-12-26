@@ -271,5 +271,16 @@ module "oauth_apps" {
       redirect_uri_paths = ["/oauth2/callback"]
       meta_description   = "Network policy generator"
     }
+    leavarr = {
+      app_group = "Media"
+      access_groups = [
+        data.authentik_group.superuser.id
+      ]
+      client_id        = "leavarr"
+      meta_icon        = ""
+      meta_launch_url  = "blank://blank"
+      redirect_uris    = ["http://127.0.0.1:8080/api/sign-in/sso/callback"]
+      meta_description = "Media cleanup"
+    }
   }
 }
