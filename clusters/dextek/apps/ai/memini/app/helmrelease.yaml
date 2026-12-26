@@ -9,8 +9,6 @@ spec:
   chartRef:
     kind: OCIRepository
     name: memini
-  upgrade:
-    disableWait: true
   values:
     global:
       fullnameOverride: *name
