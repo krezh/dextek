@@ -66,12 +66,6 @@ data "infisical_secrets" "profilarr" {
   folder_path  = "/Kubernetes/DexTek/Profilarr"
 }
 
-data "infisical_secrets" "papra" {
-  env_slug     = local.infisical_env
-  workspace_id = local.infisical_project_id
-  folder_path  = "/Kubernetes/DexTek/Papra"
-}
-
 data "infisical_secrets" "qui" {
   env_slug     = local.infisical_env
   workspace_id = local.infisical_project_id
@@ -82,12 +76,6 @@ data "infisical_secrets" "gotify" {
   env_slug     = local.infisical_env
   workspace_id = local.infisical_project_id
   folder_path  = "/Kubernetes/DexTek/Gotify"
-}
-
-data "infisical_secrets" "kaneo" {
-  env_slug     = local.infisical_env
-  workspace_id = local.infisical_project_id
-  folder_path  = "/Kubernetes/DexTek/Kaneo"
 }
 
 data "infisical_secrets" "tracearr" {
