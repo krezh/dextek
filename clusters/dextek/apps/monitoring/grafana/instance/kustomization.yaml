@@ -7,4 +7,4 @@ resources:
   - ./grafanadatasource.yaml
   - ./grafana.yaml
   - ./grafanaserviceaccount.yaml
-  - ./pushsecret.yaml
+  - ./rbac.yaml
