@@ -26,7 +26,14 @@ metadata:
 spec:
   modelRef: qwen3-reranker-0.6b
   image: ghcr.io/ggml-org/llama.cpp:server-vulkan-b13709@sha256:2d028ddf1a0e282ecaf35f3e6124cbbd088690000a03dcf8f5553d2ce37b8c7c
-  replicas: 1
+  replicas: 2
+  topologySpreadConstraints:
+    - maxSkew: 1
+      topologyKey: kubernetes.io/hostname
+      whenUnsatisfiable: DoNotSchedule
+      labelSelector:
+        matchLabels:
+          app: qwen3-reranker-0.6b
   priority: batch
   parallelSlots: 2
   contextSize: 4096
