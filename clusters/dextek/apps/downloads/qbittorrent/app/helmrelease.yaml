@@ -12,15 +12,83 @@ spec:
     name: qbittorrent
   values:
     defaultPodOptions:
+      hostUsers: false
       labels:
         access.plexuz.xyz/internet: "true"
     controllers:
       qbittorrent:
+        strategy: Recreate
         annotations:
           reloader.stakater.com/auto: "true"
+        initContainers:
+          gluetun:
+            image:
+              repository: ghcr.io/qdm12/gluetun
+              tag: latest@sha256:1f3af7a5787debc28a72b739caf1e8602f71241b95da3878372aaf050ce39b95 # needs the port forwarding retry due in v3.41.4
+            restartPolicy: Always
+            env:
+              PUID: "0"
+              PGID: "0"
+              VPN_SERVICE_PROVIDER: protonvpn
+              VPN_TYPE: wireguard
+              VPN_INTERFACE: wg0
+              WIREGUARD_MTU: "1320"
+              VPN_PORT_FORWARDING: "on"
+              VPN_PORT_FORWARDING_UP_COMMAND: >-
+                /bin/sh -c 'wget -qO- -T 10 --retry-connrefused --tries=10 --waitretry=3 --post-data "json={\"listen_port\":{{ "{{PORT}}" }}}" http://127.0.0.1:8080/api/v2/app/setPreferences'
+              VPN_PORT_FORWARDING_DOWN_COMMAND: >-
+                /bin/sh -c 'wget -qO- -T 10 --post-data "json={\"listen_port\":0}" http://127.0.0.1:8080/api/v2/app/setPreferences'
+              PORT_FORWARD_ONLY: "on"
+              FIREWALL_INPUT_PORTS: "8080"
+              FIREWALL_OUTBOUND_SUBNETS: 10.96.0.0/12,10.244.0.0/16 # Allow access to k8s subnets
+            envFrom:
+              - secretRef:
+                  name: qbittorrent-secret
+            probes:
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command:
+                      - /gluetun-entrypoint
+                      - healthcheck
+                  initialDelaySeconds: 5
+                  periodSeconds: 5
+                  timeoutSeconds: 5
+                  failureThreshold: 12
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command:
+                      - /gluetun-entrypoint
+                      - healthcheck
+                  periodSeconds: 30
+                  timeoutSeconds: 10
+                  failureThreshold: 5
+              readiness:
+                enabled: false
+            resources:
+              requests:
+                cpu: 10m
+                memory: 10M
+              limits:
+                memory: 131M
+            securityContext:
+              runAsUser: 0
+              runAsGroup: 0
+              runAsNonRoot: false
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
+                add:
+                  - NET_ADMIN
+                  - NET_BIND_SERVICE
         containers:
           qbittorrent:
-            nameOverride: qbittorrent
             image:
               repository: ghcr.io/home-operations/qbittorrent
               tag: 5.3.2@sha256:521b3d7d413eef94113ae9fde15c7589fc83480754a279d2da87d45b4d8b53f3
@@ -52,52 +120,6 @@ spec:
               capabilities:
                 drop:
                   - ALL
-
-          dnsdist:
-            image:
-              repository: docker.io/powerdns/dnsdist-19
-              tag: 1.9.16
-            resources:
-              requests:
-                cpu: 10m
-                memory: 10M
-              limits:
-                memory: 192M
-
-          gluetun:
-            image:
-              repository: ghcr.io/qdm12/gluetun
-              tag: latest@sha256:1f3af7a5787debc28a72b739caf1e8602f71241b95da3878372aaf050ce39b95 # needs the port forwarding retry due in v3.41.4
-            env:
-              DNS_SERVER: "off"
-              DNS_UPSTREAM_RESOLVER_TYPE: plain
-              DNS_UPSTREAM_PLAIN_ADDRESSES: "127.0.0.2:53"
-              VPN_SERVICE_PROVIDER: protonvpn
-              VPN_TYPE: wireguard
-              VPN_INTERFACE: wg0
-              VPN_PORT_FORWARDING: on
-              VPN_PORT_FORWARDING_PROVIDER: protonvpn
-              VPN_PORT_FORWARDING_UP_COMMAND: >-
-                /bin/sh -c 'wget -qO- -T 10 --post-data "json={\"listen_port\":{{ "{{PORT}}" }}}" http://127.0.0.1:8080/api/v2/app/setPreferences'
-              VPN_PORT_FORWARDING_DOWN_COMMAND: >-
-                /bin/sh -c 'wget -qO- -T 10 --post-data "json={\"listen_port\":0}" http://127.0.0.1:8080/api/v2/app/setPreferences'
-              PORT_FORWARD_ONLY: on
-              FIREWALL_INPUT_PORTS: 8080
-              FIREWALL_OUTBOUND_SUBNETS: 10.96.0.0/12,10.244.0.0/16 # Allow access to k8s subnets
-            envFrom:
-              - secretRef:
-                  name: qbittorrent-secret
-            resources:
-              requests:
-                cpu: 10m
-                memory: 10M
-              limits:
-                memory: 131M
-            securityContext:
-              capabilities:
-                add:
-                  - NET_ADMIN
-              allowPrivilegeEscalation: false
     service:
       qbittorrent:
         controller: qbittorrent
@@ -107,28 +129,14 @@ spec:
             targetPort: *port
     persistence:
       config:
-        enabled: true
         existingClaim: qbittorrent-config
-      media:
-        type: nfs
-        server: jotunheim.fast.internal
-        path: /mnt/tank/media
-        globalMounts:
-          - path: /media
-      downloads:
-        enabled: true
-        existingClaim: downloads
-      dnsdist:
-        type: configMap
-        name: qbittorrent-dnsdist
         advancedMounts:
           qbittorrent:
-            dnsdist:
-              - path: /etc/dnsdist/dnsdist.conf
-                subPath: dnsdist.conf
-                readOnly: true
-      add-ons:
-        enabled: true
-        type: emptyDir
-        globalMounts:
-          - path: /add-ons
+            qbittorrent:
+              - path: /config
+      downloads:
+        existingClaim: downloads
+        advancedMounts:
+          qbittorrent:
+            qbittorrent:
+              - path: /downloads
