@@ -1,0 +1,1474 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.plexuz.xyz/grafana.integreatly.org/grafanadashboard_v1beta1.json
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: cilium-network-policies
+spec:
+  allowCrossNamespaceImport: true
+  folder: network
+  instanceSelector:
+    matchLabels:
+      dashboards: grafana
+  datasources:
+    - datasourceName: prometheus
+      inputName: DS_PROMETHEUS
+    - datasourceName: loki
+      inputName: DS_LOKI
+  json: |
+    {
+      "annotations": {
+        "list": [
+          {
+            "builtIn": 1,
+            "datasource": {
+              "type": "grafana",
+              "uid": "-- Grafana --"
+            },
+            "enable": true,
+            "hide": true,
+            "iconColor": "rgba(0, 211, 255, 1)",
+            "name": "Annotations & Alerts",
+            "type": "dashboard"
+          },
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${DS_PROMETHEUS}"
+            },
+            "enable": true,
+            "expr": "sum(increase(kube_pod_container_status_restarts_total{namespace=\"kube-system\", container=\"cilium-agent\"}[$__interval])) > 0",
+            "hide": false,
+            "iconColor": "orange",
+            "name": "Cilium agent restarts",
+            "step": "5m",
+            "titleFormat": "Cilium agent restarted"
+          }
+        ]
+      },
+      "description": "Cilium network policy enforcement overview: live POLICY_DENIED drops, historical AUDIT activity, affected workloads, isolated namespace coverage, and access.plexuz.xyz/* pod grants.",
+      "editable": true,
+      "fiscalYearStartMonth": 0,
+      "graphTooltip": 1,
+      "links": [
+        {
+          "asDropdown": false,
+          "icon": "external link",
+          "includeVars": false,
+          "keepTime": false,
+          "tags": [],
+          "targetBlank": true,
+          "title": "Hubble UI (Live Flows)",
+          "tooltip": "Open live Hubble service map and flow viewer",
+          "type": "link",
+          "url": "https://hubble.plexuz.xyz"
+        },
+        {
+          "asDropdown": false,
+          "icon": "external link",
+          "includeVars": false,
+          "keepTime": false,
+          "tags": [],
+          "targetBlank": true,
+          "title": "KGuardian (Traffic Map)",
+          "tooltip": "Open KGuardian historical eBPF traffic graph",
+          "type": "link",
+          "url": "https://kguardian.plexuz.xyz"
+        }
+      ],
+      "panels": [
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 0
+          },
+          "id": 1,
+          "title": "Overview",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "description": "Ready Cilium agents across cluster nodes.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "decimals": 0,
+              "displayName": "agents ready",
+              "max": 1,
+              "min": 0,
+              "noValue": "0%",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "red"
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 0.67
+                  },
+                  {
+                    "color": "green",
+                    "value": 1
+                  }
+                ]
+              },
+              "unit": "percentunit"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 4,
+            "x": 0,
+            "y": 1
+          },
+          "id": 2,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "orientation": "auto",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value_and_name",
+            "wideLayout": true
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "expr": "count(kube_pod_status_ready{condition=\"true\", namespace=\"kube-system\", pod=~\"cilium-[a-z0-9]{5}$\"}) / count(kube_pod_info{namespace=\"kube-system\", pod=~\"cilium-[a-z0-9]{5}$\"})",
+              "instant": true,
+              "legendFormat": "agents ready",
+              "refId": "A"
+            }
+          ],
+          "title": "Cilium Health",
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${DS_LOKI}"
+          },
+          "description": "Total flows dropped by Cilium network policies (POLICY_DENIED) over the selected time range.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "decimals": 0,
+              "displayName": "dropped flows",
+              "noValue": "0",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "orange",
+                    "value": 1
+                  },
+                  {
+                    "color": "red",
+                    "value": 100
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 4,
+            "x": 4,
+            "y": 1
+          },
+          "id": 3,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "orientation": "auto",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value_and_name",
+            "wideLayout": true
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "loki",
+                "uid": "${DS_LOKI}"
+              },
+              "expr": "sum(sum_over_time({namespace=\"kube-system\", app=\"cilium-agent\"} |= \"\\\"verdict\\\":\\\"DROPPED\\\"\" | json | flow_verdict=\"DROPPED\" | flow_traffic_direction=~\"${direction:regex}\" | label_format policy_ns=\"{{ if eq .flow_traffic_direction \\\"INGRESS\\\" }}{{ .flow_destination_namespace }}{{ else }}{{ .flow_source_namespace }}{{ end }}\", flow_count=\"{{ if .flow_aggregate_egress_flow_count }}{{ .flow_aggregate_egress_flow_count }}{{ else if .flow_aggregate_ingress_flow_count }}{{ .flow_aggregate_ingress_flow_count }}{{ else }}1{{ end }}\" | policy_ns=~\"${namespace:regex}\" | unwrap flow_count [$__range]))",
+              "legendFormat": "dropped flows",
+              "queryType": "instant",
+              "refId": "A"
+            }
+          ],
+          "title": "Policy Drops",
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${DS_LOKI}"
+          },
+          "description": "Outbound (EGRESS) flows dropped by Cilium network policies over the selected time range.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "decimals": 0,
+              "displayName": "egress blocked",
+              "noValue": "0",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "semi-dark-orange",
+                    "value": 1
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 4,
+            "x": 8,
+            "y": 1
+          },
+          "id": 4,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "orientation": "auto",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value_and_name",
+            "wideLayout": true
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "loki",
+                "uid": "${DS_LOKI}"
+              },
+              "expr": "sum(sum_over_time({namespace=\"kube-system\", app=\"cilium-agent\"} |= \"\\\"verdict\\\":\\\"DROPPED\\\"\" | json | flow_verdict=\"DROPPED\" | flow_traffic_direction=\"EGRESS\" | label_format policy_ns=\"{{ .flow_source_namespace }}\", flow_count=\"{{ if .flow_aggregate_egress_flow_count }}{{ .flow_aggregate_egress_flow_count }}{{ else }}1{{ end }}\" | policy_ns=~\"${namespace:regex}\" | unwrap flow_count [$__range]))",
+              "legendFormat": "egress blocked",
+              "queryType": "instant",
+              "refId": "A"
+            }
+          ],
+          "title": "Egress Drops",
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${DS_LOKI}"
+          },
+          "description": "Inbound (INGRESS) flows dropped by Cilium network policies over the selected time range.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "decimals": 0,
+              "displayName": "ingress blocked",
+              "noValue": "0",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "semi-dark-red",
+                    "value": 1
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 4,
+            "x": 12,
+            "y": 1
+          },
+          "id": 5,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "orientation": "auto",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value_and_name",
+            "wideLayout": true
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "loki",
+                "uid": "${DS_LOKI}"
+              },
+              "expr": "sum(sum_over_time({namespace=\"kube-system\", app=\"cilium-agent\"} |= \"\\\"verdict\\\":\\\"DROPPED\\\"\" | json | flow_verdict=\"DROPPED\" | flow_traffic_direction=\"INGRESS\" | label_format policy_ns=\"{{ .flow_destination_namespace }}\", flow_count=\"{{ if .flow_aggregate_ingress_flow_count }}{{ .flow_aggregate_ingress_flow_count }}{{ else }}1{{ end }}\" | policy_ns=~\"${namespace:regex}\" | unwrap flow_count [$__range]))",
+              "legendFormat": "ingress blocked",
+              "queryType": "instant",
+              "refId": "A"
+            }
+          ],
+          "title": "Ingress Drops",
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${DS_LOKI}"
+          },
+          "description": "Flows logged in Audit mode over the selected range (0 when enforcement is active).",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "fixedColor": "blue",
+                "mode": "fixed"
+              },
+              "decimals": 0,
+              "displayName": "audited flows",
+              "noValue": "0"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 4,
+            "x": 16,
+            "y": 1
+          },
+          "id": 6,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "orientation": "auto",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value_and_name",
+            "wideLayout": true
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "loki",
+                "uid": "${DS_LOKI}"
+              },
+              "expr": "sum(sum_over_time({namespace=\"kube-system\", app=\"cilium-agent\"} |= \"\\\"verdict\\\":\\\"AUDIT\\\"\" | json | flow_verdict=\"AUDIT\" | flow_traffic_direction=~\"${direction:regex}\" | label_format policy_ns=\"{{ if eq .flow_traffic_direction \\\"INGRESS\\\" }}{{ .flow_destination_namespace }}{{ else }}{{ .flow_source_namespace }}{{ end }}\", flow_count=\"{{ if .flow_aggregate_egress_flow_count }}{{ .flow_aggregate_egress_flow_count }}{{ else if .flow_aggregate_ingress_flow_count }}{{ .flow_aggregate_ingress_flow_count }}{{ else }}1{{ end }}\" | policy_ns=~\"${namespace:regex}\" | unwrap flow_count [$__range]))",
+              "legendFormat": "audited flows",
+              "queryType": "instant",
+              "refId": "A"
+            }
+          ],
+          "title": "Audit Flows",
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "description": "Running pods currently protected by default-deny network policies across the 8 isolated namespaces.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "fixedColor": "green",
+                "mode": "fixed"
+              },
+              "decimals": 0,
+              "displayName": "protected pods",
+              "noValue": "0"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 4,
+            "x": 20,
+            "y": 1
+          },
+          "id": 7,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "orientation": "auto",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value_and_name",
+            "wideLayout": true
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "expr": "count(kube_pod_status_phase{phase=\"Running\", namespace=~\"default|downloads|games|immich|databases|auth|ai|ci\"})",
+              "instant": true,
+              "legendFormat": "protected pods",
+              "refId": "A"
+            }
+          ],
+          "title": "Protected Pods",
+          "type": "stat"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 5
+          },
+          "id": 10,
+          "title": "Policy Activity Over Time",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${DS_LOKI}"
+          },
+          "description": "Dropped and audited network flows per interval, split by verdict and direction. Hubble aggregates exported flows every 5m.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
+                "axisLabel": "Flows",
+                "axisPlacement": "auto",
+                "axisSoftMin": 0,
+                "barAlignment": 0,
+                "barWidthFactor": 0.75,
+                "drawStyle": "bars",
+                "fillOpacity": 85,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "lineWidth": 2,
+                "pointSize": 5,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "showPoints": "never",
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "normal"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "decimals": 0,
+              "noValue": "No policy events in range"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "DROPPED · EGRESS"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "semi-dark-orange",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "DROPPED · INGRESS"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "semi-dark-red",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "AUDIT · EGRESS"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "semi-dark-blue",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "AUDIT · INGRESS"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "semi-dark-purple",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 9,
+            "w": 15,
+            "x": 0,
+            "y": 6
+          },
+          "id": 11,
+          "interval": "15m",
+          "options": {
+            "legend": {
+              "calcs": [
+                "sum",
+                "max"
+              ],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "loki",
+                "uid": "${DS_LOKI}"
+              },
+              "expr": "sum by (flow_verdict, flow_traffic_direction) (sum_over_time({namespace=\"kube-system\", app=\"cilium-agent\"} |= \"\\\"verdict\\\":\" | json | flow_verdict=~\"${verdict:regex}\" | flow_traffic_direction=~\"${direction:regex}\" | label_format policy_ns=\"{{ if eq .flow_traffic_direction \\\"INGRESS\\\" }}{{ .flow_destination_namespace }}{{ else }}{{ .flow_source_namespace }}{{ end }}\", flow_count=\"{{ if .flow_aggregate_egress_flow_count }}{{ .flow_aggregate_egress_flow_count }}{{ else if .flow_aggregate_ingress_flow_count }}{{ .flow_aggregate_ingress_flow_count }}{{ else }}1{{ end }}\" | policy_ns=~\"${namespace:regex}\" | unwrap flow_count [$__interval]))",
+              "legendFormat": "{{flow_verdict}} · {{flow_traffic_direction}}",
+              "queryType": "range",
+              "refId": "A"
+            }
+          ],
+          "title": "Blocked & Audited Flows Timeline",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${DS_LOKI}"
+          },
+          "description": "Total blocked/audited flows grouped by the namespace whose network policy triggered the verdict.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "decimals": 0,
+              "min": 0,
+              "noValue": "No events in range",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue"
+                  },
+                  {
+                    "color": "orange",
+                    "value": 10
+                  },
+                  {
+                    "color": "red",
+                    "value": 50
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 9,
+            "w": 9,
+            "x": 15,
+            "y": 6
+          },
+          "id": 12,
+          "options": {
+            "displayMode": "gradient",
+            "minVizHeight": 16,
+            "minVizWidth": 8,
+            "namePlacement": "left",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "showUnfilled": true,
+            "sizing": "auto",
+            "valueMode": "color"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "loki",
+                "uid": "${DS_LOKI}"
+              },
+              "expr": "topk(12, sum by (bucket) (sum_over_time({namespace=\"kube-system\", app=\"cilium-agent\"} |= \"\\\"verdict\\\":\" | json | flow_verdict=~\"${verdict:regex}\" | flow_traffic_direction=~\"${direction:regex}\" | label_format policy_ns=\"{{ if eq .flow_traffic_direction \\\"INGRESS\\\" }}{{ .flow_destination_namespace }}{{ else }}{{ .flow_source_namespace }}{{ end }}\", bucket=\"{{ if eq .flow_traffic_direction \\\"INGRESS\\\" }}{{ .flow_destination_namespace }}{{ else }}{{ .flow_source_namespace }}{{ end }} · {{ .flow_verdict }} {{ .flow_traffic_direction }}\", flow_count=\"{{ if .flow_aggregate_egress_flow_count }}{{ .flow_aggregate_egress_flow_count }}{{ else if .flow_aggregate_ingress_flow_count }}{{ .flow_aggregate_ingress_flow_count }}{{ else }}1{{ end }}\" | policy_ns=~\"${namespace:regex}\" | unwrap flow_count [$__range])))",
+              "format": "table",
+              "queryType": "instant",
+              "refId": "A"
+            }
+          ],
+          "title": "Events by Enforcing Namespace",
+          "transformations": [
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Time": true
+                },
+                "renameByName": {
+                  "bucket": "Namespace"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^Value.*",
+                "renamePattern": "Flows"
+              }
+            },
+            {
+              "id": "sortBy",
+              "options": {
+                "fields": {},
+                "sort": [
+                  {
+                    "desc": true,
+                    "field": "Flows"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "partitionByValues",
+              "options": {
+                "fields": [
+                  "Namespace"
+                ],
+                "keepFields": false
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^Flows\\s+(.*)",
+                "renamePattern": "$1"
+              }
+            }
+          ],
+          "type": "bargauge"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 15
+          },
+          "id": 20,
+          "title": "What Is Being Blocked",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${DS_LOKI}"
+          },
+          "description": "Deduplicated summary of every blocked or audited source → destination flow in the selected range, sorted by total flow count.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "custom": {
+                "align": "auto",
+                "cellOptions": {
+                  "type": "auto"
+                },
+                "filterable": true,
+                "inspect": false
+              },
+              "decimals": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text"
+                  }
+                ]
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Verdict"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 100
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "mode": "gradient",
+                      "type": "color-background"
+                    }
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "options": {
+                          "AUDIT": {
+                            "color": "semi-dark-blue",
+                            "index": 1,
+                            "text": "AUDIT"
+                          },
+                          "DROPPED": {
+                            "color": "semi-dark-red",
+                            "index": 0,
+                            "text": "DROPPED"
+                          }
+                        },
+                        "type": "value"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Direction"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 100
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-text"
+                    }
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "options": {
+                          "EGRESS": {
+                            "color": "orange",
+                            "index": 0,
+                            "text": "EGRESS"
+                          },
+                          "INGRESS": {
+                            "color": "purple",
+                            "index": 1,
+                            "text": "INGRESS"
+                          }
+                        },
+                        "type": "value"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Port"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 105
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Node"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 95
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Flows"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 130
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "mode": "gradient",
+                      "type": "gauge"
+                    }
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "blue"
+                        },
+                        {
+                          "color": "orange",
+                          "value": 10
+                        },
+                        {
+                          "color": "red",
+                          "value": 50
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 9,
+            "w": 24,
+            "x": 0,
+            "y": 16
+          },
+          "id": 21,
+          "options": {
+            "cellHeight": "sm",
+            "footer": {
+              "countRows": false,
+              "enablePagination": false,
+              "fields": "",
+              "reducer": [
+                "sum"
+              ],
+              "show": false
+            },
+            "showHeader": true,
+            "sortBy": [
+              {
+                "desc": true,
+                "displayName": "Flows"
+              }
+            ]
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "loki",
+                "uid": "${DS_LOKI}"
+              },
+              "expr": "sum by (flow_verdict, flow_traffic_direction, src, dst, port, node) (sum_over_time({namespace=\"kube-system\", app=\"cilium-agent\"} |= \"\\\"verdict\\\":\" | json | flow_verdict=~\"${verdict:regex}\" | flow_traffic_direction=~\"${direction:regex}\" | label_format policy_ns=\"{{ if eq .flow_traffic_direction \\\"INGRESS\\\" }}{{ .flow_destination_namespace }}{{ else }}{{ .flow_source_namespace }}{{ end }}\", src=\"{{ if .flow_source_pod_name }}{{ .flow_source_namespace }}/{{ .flow_source_pod_name }}{{ else if .flow_IP_source }}{{ .flow_IP_source }}{{ else }}unknown/external{{ end }}\", dst=\"{{ if .flow_destination_pod_name }}{{ .flow_destination_namespace }}/{{ .flow_destination_pod_name }}{{ else if .flow_IP_destination }}{{ .flow_IP_destination }}{{ else }}unknown/external{{ end }}\", port=\"{{ if .flow_l4_TCP_destination_port }}TCP/{{ .flow_l4_TCP_destination_port }}{{ else if .flow_l4_UDP_destination_port }}UDP/{{ .flow_l4_UDP_destination_port }}{{ else }}other{{ end }}\", node=\"{{ trimPrefix \\\"dextek/\\\" .flow_node_name }}\", flow_count=\"{{ if .flow_aggregate_egress_flow_count }}{{ .flow_aggregate_egress_flow_count }}{{ else if .flow_aggregate_ingress_flow_count }}{{ .flow_aggregate_ingress_flow_count }}{{ else }}1{{ end }}\" | policy_ns=~\"${namespace:regex}\" | unwrap flow_count [$__range]))",
+              "format": "table",
+              "queryType": "instant",
+              "refId": "A"
+            }
+          ],
+          "title": "Top Blocked & Audited Flows",
+          "transformations": [
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Time": true
+                },
+                "indexByName": {
+                  "dst": 3,
+                  "flow_traffic_direction": 1,
+                  "flow_verdict": 0,
+                  "node": 5,
+                  "port": 4,
+                  "src": 2
+                },
+                "renameByName": {
+                  "dst": "Destination",
+                  "flow_traffic_direction": "Direction",
+                  "flow_verdict": "Verdict",
+                  "node": "Node",
+                  "port": "Port",
+                  "src": "Source"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^Value.*",
+                "renamePattern": "Flows"
+              }
+            },
+            {
+              "id": "sortBy",
+              "options": {
+                "fields": {},
+                "sort": [
+                  {
+                    "desc": true,
+                    "field": "Flows"
+                  }
+                ]
+              }
+            }
+          ],
+          "type": "table"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 25
+          },
+          "id": 30,
+          "title": "Cluster Coverage & Access Grants",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "description": "Running pods inside each default-deny isolated namespace.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "fixedColor": "green",
+                "mode": "fixed"
+              },
+              "decimals": 0,
+              "min": 0,
+              "noValue": "0"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 26
+          },
+          "id": 31,
+          "options": {
+            "displayMode": "gradient",
+            "minVizHeight": 16,
+            "minVizWidth": 8,
+            "namePlacement": "left",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "showUnfilled": true,
+            "sizing": "auto",
+            "valueMode": "color"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "expr": "sort_desc(count by (namespace) (kube_pod_status_phase{phase=\"Running\", namespace=~\"default|downloads|games|immich|databases|auth|ai|ci\"}))",
+              "instant": true,
+              "legendFormat": "{{namespace}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Protected Pods by Isolated Namespace",
+          "type": "bargauge"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "description": "Running pods holding each opt-in access.plexuz.xyz/* label grant.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "fixedColor": "blue",
+                "mode": "fixed"
+              },
+              "decimals": 0,
+              "min": 0,
+              "noValue": "0"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "external"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "red",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "lan"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "orange",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "internet"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "yellow",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "databases"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "purple",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 26
+          },
+          "id": 32,
+          "options": {
+            "displayMode": "gradient",
+            "minVizHeight": 16,
+            "minVizWidth": 8,
+            "namePlacement": "left",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "showUnfilled": true,
+            "sizing": "auto",
+            "valueMode": "color"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "expr": "sort_desc(label_replace(count(kube_pod_labels{label_access_plexuz_xyz_internet=\"true\"} * on(namespace, pod) group_left() kube_pod_status_phase{phase=\"Running\"} == 1), \"grant\", \"internet\", \"\", \"\") or label_replace(count(kube_pod_labels{label_access_plexuz_xyz_databases=\"true\"} * on(namespace, pod) group_left() kube_pod_status_phase{phase=\"Running\"} == 1), \"grant\", \"databases\", \"\", \"\") or label_replace(count(kube_pod_labels{label_access_plexuz_xyz_default=\"true\"} * on(namespace, pod) group_left() kube_pod_status_phase{phase=\"Running\"} == 1), \"grant\", \"default\", \"\", \"\") or label_replace(count(kube_pod_labels{label_access_plexuz_xyz_external=\"true\"} * on(namespace, pod) group_left() kube_pod_status_phase{phase=\"Running\"} == 1), \"grant\", \"external\", \"\", \"\") or label_replace(count(kube_pod_labels{label_access_plexuz_xyz_downloads=\"true\"} * on(namespace, pod) group_left() kube_pod_status_phase{phase=\"Running\"} == 1), \"grant\", \"downloads\", \"\", \"\") or label_replace(count(kube_pod_labels{label_access_plexuz_xyz_lan=\"true\"} * on(namespace, pod) group_left() kube_pod_status_phase{phase=\"Running\"} == 1), \"grant\", \"lan\", \"\", \"\") or label_replace(count(kube_pod_labels{label_access_plexuz_xyz_ai=\"true\"} * on(namespace, pod) group_left() kube_pod_status_phase{phase=\"Running\"} == 1), \"grant\", \"ai\", \"\", \"\") or label_replace(count(kube_pod_labels{label_access_plexuz_xyz_auth=\"true\"} * on(namespace, pod) group_left() kube_pod_status_phase{phase=\"Running\"} == 1), \"grant\", \"auth\", \"\", \"\"))",
+              "instant": true,
+              "legendFormat": "{{grant}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Running Pods per access.plexuz.xyz/* Grant",
+          "type": "bargauge"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 34
+          },
+          "id": 40,
+          "title": "Event Log Stream",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${DS_LOKI}"
+          },
+          "description": "Human-readable stream of Cilium Hubble policy drop & audit events. Expand any row to inspect source labels, IPs, and pod metadata.",
+          "gridPos": {
+            "h": 10,
+            "w": 24,
+            "x": 0,
+            "y": 35
+          },
+          "id": 41,
+          "options": {
+            "dedupStrategy": "none",
+            "enableInfiniteScrolling": false,
+            "enableLogDetails": true,
+            "prettifyLogMessage": false,
+            "showCommonLabels": false,
+            "showLabels": false,
+            "showTime": true,
+            "sortOrder": "Descending",
+            "wrapLogMessage": true
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "loki",
+                "uid": "${DS_LOKI}"
+              },
+              "expr": "{namespace=\"kube-system\", app=\"cilium-agent\"} |= \"\\\"verdict\\\":\" | json | flow_verdict=~\"${verdict:regex}\" | flow_traffic_direction=~\"${direction:regex}\" | label_format policy_ns=\"{{ if eq .flow_traffic_direction \\\"INGRESS\\\" }}{{ .flow_destination_namespace }}{{ else }}{{ .flow_source_namespace }}{{ end }}\" | policy_ns=~\"${namespace:regex}\" | line_format \"[{{.flow_verdict}}] {{.flow_traffic_direction}}  {{if .flow_source_pod_name}}{{.flow_source_namespace}}/{{.flow_source_pod_name}}{{else if .flow_IP_source}}{{.flow_IP_source}}{{else}}unknown/external{{end}}  →  {{if .flow_destination_pod_name}}{{.flow_destination_namespace}}/{{.flow_destination_pod_name}}{{else if .flow_IP_destination}}{{.flow_IP_destination}}{{else}}unknown/external{{end}}  ({{if .flow_l4_TCP_destination_port}}TCP/{{.flow_l4_TCP_destination_port}}{{else if .flow_l4_UDP_destination_port}}UDP/{{.flow_l4_UDP_destination_port}}{{else}}other{{end}})  x{{if .flow_aggregate_egress_flow_count}}{{.flow_aggregate_egress_flow_count}}{{else if .flow_aggregate_ingress_flow_count}}{{.flow_aggregate_ingress_flow_count}}{{else}}1{{end}}  [{{trimPrefix \\\"dextek/\\\" .flow_node_name}}]\"",
+              "queryType": "range",
+              "refId": "A"
+            }
+          ],
+          "title": "Recent Policy Drops & Audits",
+          "type": "logs"
+        },
+        {
+          "collapsed": true,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 45
+          },
+          "id": 50,
+          "panels": [
+            {
+              "gridPos": {
+                "h": 8,
+                "w": 24,
+                "x": 0,
+                "y": 46
+              },
+              "id": 51,
+              "options": {
+                "code": {
+                  "language": "plaintext",
+                  "showLineNumbers": false,
+                  "showMiniMap": false
+                },
+                "content": "### Isolated Namespaces (Default-Deny Enforced)\n`default` · `downloads` · `games` · `immich` · `databases` · `auth` · `ai` · `ci`\n\nEvery pod in these namespaces can only communicate within its own namespace + `kube-dns` + `network/{gateway-external,gateway-internal,ingress-nginx}` + `monitoring` scrapes + explicit grants below.\n\n### `access.plexuz.xyz/*` Opt-In Labels (`CiliumClusterwideNetworkPolicy/access`)\n| Label | Grants |\n|---|---|\n| `access.plexuz.xyz/internet: \"true\"` | Public internet egress (`0.0.0.0/0` minus RFC1918 / CGNAT / link-local `169.254.0.0/16`) |\n| `access.plexuz.xyz/external: \"true\"` | Inbound traffic from `world` (LoadBalancer services like Plex, Home Assistant, Enshrouded) |\n| `access.plexuz.xyz/lan: \"true\"` | Egress to LAN `192.168.0.0/16` (e.g. Termix) |\n| `access.plexuz.xyz/databases: \"true\"` | Bidirectional TCP `5432` (Postgres) & `6379` (Dragonfly) to `databases` namespace |\n| `access.plexuz.xyz/default: \"true\"` | Bidirectional access to `default` namespace |\n| `access.plexuz.xyz/downloads: \"true\"` | Bidirectional access to `downloads` namespace |\n| `access.plexuz.xyz/ai: \"true\"` | Bidirectional access to `ai` namespace |\n| `access.plexuz.xyz/auth: \"true\"` | Bidirectional access to `auth` namespace |\n\n### Unisolated Namespaces (Platform / Infra)\n`cert-manager` · `cnpg-system` · `flux-system` · `kguardian` · `kopiur-system` · `kube-system` · `monitoring` · `network` · `rook-ceph`",
+                "mode": "markdown"
+              },
+              "title": "Policy Reference",
+              "type": "text"
+            }
+          ],
+          "title": "Policy Reference",
+          "type": "row"
+        }
+      ],
+      "refresh": "1m",
+      "schemaVersion": 42,
+      "tags": [
+        "cilium",
+        "hubble",
+        "network-policies",
+        "security"
+      ],
+      "templating": {
+        "list": [
+          {
+            "allValue": "DROPPED|AUDIT",
+            "current": {
+              "selected": true,
+              "text": [
+                "All"
+              ],
+              "value": [
+                "$__all"
+              ]
+            },
+            "hide": 0,
+            "includeAll": true,
+            "label": "Verdict",
+            "multi": true,
+            "name": "verdict",
+            "options": [
+              {
+                "selected": true,
+                "text": "All",
+                "value": "$__all"
+              },
+              {
+                "selected": false,
+                "text": "DROPPED",
+                "value": "DROPPED"
+              },
+              {
+                "selected": false,
+                "text": "AUDIT",
+                "value": "AUDIT"
+              }
+            ],
+            "query": "DROPPED,AUDIT",
+            "type": "custom"
+          },
+          {
+            "allValue": "EGRESS|INGRESS",
+            "current": {
+              "selected": true,
+              "text": [
+                "All"
+              ],
+              "value": [
+                "$__all"
+              ]
+            },
+            "hide": 0,
+            "includeAll": true,
+            "label": "Direction",
+            "multi": true,
+            "name": "direction",
+            "options": [
+              {
+                "selected": true,
+                "text": "All",
+                "value": "$__all"
+              },
+              {
+                "selected": false,
+                "text": "EGRESS",
+                "value": "EGRESS"
+              },
+              {
+                "selected": false,
+                "text": "INGRESS",
+                "value": "INGRESS"
+              }
+            ],
+            "query": "EGRESS,INGRESS",
+            "type": "custom"
+          },
+          {
+            "allValue": ".*",
+            "current": {
+              "selected": true,
+              "text": [
+                "All"
+              ],
+              "value": [
+                "$__all"
+              ]
+            },
+            "hide": 0,
+            "includeAll": true,
+            "label": "Namespace",
+            "multi": true,
+            "name": "namespace",
+            "options": [
+              {
+                "selected": true,
+                "text": "All",
+                "value": "$__all"
+              },
+              {
+                "selected": false,
+                "text": "default",
+                "value": "default"
+              },
+              {
+                "selected": false,
+                "text": "downloads",
+                "value": "downloads"
+              },
+              {
+                "selected": false,
+                "text": "games",
+                "value": "games"
+              },
+              {
+                "selected": false,
+                "text": "immich",
+                "value": "immich"
+              },
+              {
+                "selected": false,
+                "text": "databases",
+                "value": "databases"
+              },
+              {
+                "selected": false,
+                "text": "auth",
+                "value": "auth"
+              },
+              {
+                "selected": false,
+                "text": "ai",
+                "value": "ai"
+              },
+              {
+                "selected": false,
+                "text": "ci",
+                "value": "ci"
+              }
+            ],
+            "query": "default,downloads,games,immich,databases,auth,ai,ci",
+            "type": "custom"
+          }
+        ]
+      },
+      "time": {
+        "from": "now-24h",
+        "to": "now"
+      },
+      "timepicker": {},
+      "timezone": "browser",
+      "title": "Cilium | Network Policies",
+      "uid": "cilium-network-policies",
+      "version": 0,
+      "weekStart": "",
+      "__inputs": [
+        {
+          "name": "DS_PROMETHEUS",
+          "label": "Prometheus",
+          "description": "",
+          "type": "datasource",
+          "pluginId": "prometheus",
+          "pluginName": "Prometheus"
+        },
+        {
+          "name": "DS_LOKI",
+          "label": "Loki",
+          "description": "",
+          "type": "datasource",
+          "pluginId": "loki",
+          "pluginName": "Loki"
+        }
+      ]
+    }
