@@ -67,7 +67,7 @@ spec:
           gluetun:
             image:
               repository: ghcr.io/qdm12/gluetun
-              tag: latest@sha256:871db7f4c91eee744cb76f07e548f34f9c5c67560905d30139128add58b9f808 # needs the port forwarding retry due in v3.41.4
+              tag: latest@sha256:b404f9f1f56d4b53138615cba5b880434e4187f2cb4d1b64276a3e11b08fd12f # needs the port forwarding retry due in v3.41.4
             env:
               DNS_SERVER: "off"
               DNS_UPSTREAM_RESOLVER_TYPE: plain
