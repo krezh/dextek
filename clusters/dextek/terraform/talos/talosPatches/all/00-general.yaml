@@ -87,6 +87,12 @@ content: |-
     discard_unpacked_layers = false
 ---
 apiVersion: v1alpha1
+kind: RegistryMirrorConfig
+name: "*"
+endpoints:
+  - url: http://127.0.0.1:30020
+---
+apiVersion: v1alpha1
 kind: KubePrismConfig
 port: 7445
 ---
