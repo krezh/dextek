@@ -53,6 +53,9 @@ spec:
         enabled: true
     server:
       replicas: 2
+      podLabels:
+        access.plexuz.xyz/databases: "true"
+        access.plexuz.xyz/internet: "true"
       metrics:
         enabled: true
         serviceMonitor:
@@ -61,6 +64,9 @@ spec:
         enabled: false
     worker:
       replicas: 2
+      podLabels:
+        access.plexuz.xyz/databases: "true"
+        access.plexuz.xyz/internet: "true"
       lifecycle:
         postStart:
           exec:

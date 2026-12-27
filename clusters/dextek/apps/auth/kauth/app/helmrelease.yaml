@@ -11,6 +11,8 @@ spec:
     name: kauth
   values:
     replicaCount: 3
+    podLabels:
+      access.plexuz.xyz/databases: "true"
     podAnnotations:
       reloader.stakater.com/auto: "true"
     envFrom:

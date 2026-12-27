@@ -1,0 +1,68 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.plexuz.xyz/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: ci
+specs:
+  - endpointSelector:
+      matchLabels:
+        app: renovate-operator
+    egress:
+      - toEntities: [kube-apiserver]
+      - toCIDRSet:
+          - cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16]
+  - endpointSelector:
+      matchLabels:
+        app.kubernetes.io/name: tofu-controller
+    egress:
+      - toEntities: [kube-apiserver]
+      - toEndpoints:
+          - matchLabels:
+              k8s:io.kubernetes.pod.namespace: flux-system
+              k8s:app: source-controller
+          - matchLabels:
+              k8s:io.kubernetes.pod.namespace: flux-system
+              k8s:app: notification-controller
+        toPorts:
+          - ports:
+              - port: "80"
+                protocol: TCP
+              - port: "9090"
+                protocol: TCP
+  - endpointSelector:
+      matchLabels:
+        app.kubernetes.io/name: tf-runner
+    egress:
+      - toEntities: [kube-apiserver]
+      - toEntities: [host, remote-node]
+        toPorts:
+          - ports:
+              - port: "50000"
+                protocol: TCP
+      - toCIDRSet:
+          - cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12]
+  - endpointSelector:
+      matchLabels:
+        app.kubernetes.io/name: konflate
+    egress:
+      - toCIDRSet:
+          - cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16]
+  - endpointSelector:
+      matchLabels:
+        app.kubernetes.io/name: ocharted
+    egress:
+      - toCIDRSet:
+          - cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16]
+  - endpointSelector:
+      matchLabels:
+        app.kubernetes.io/name: crd-schema-publisher
+    egress:
+      - toEntities: [kube-apiserver]
+      - toCIDRSet:
+          - cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16]

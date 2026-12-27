@@ -25,6 +25,9 @@ specs:
               k8s:gateway.networking.k8s.io/gateway-name: gateway-external
           - matchLabels:
               k8s:io.kubernetes.pod.namespace: network
+              k8s:gateway.networking.k8s.io/gateway-name: gateway-internal
+          - matchLabels:
+              k8s:io.kubernetes.pod.namespace: network
               k8s:app.kubernetes.io/name: ingress-nginx
   - enableDefaultDeny:
       egress: false
@@ -107,6 +110,39 @@ specs:
       - toEndpoints:
           - matchLabels:
               k8s:io.kubernetes.pod.namespace: downloads
+  - enableDefaultDeny:
+      ingress: false
+    endpointSelector:
+      matchLabels:
+        k8s:io.kubernetes.pod.namespace: ai
+    ingress:
+      - fromEndpoints:
+          - matchLabels:
+              access.plexuz.xyz/ai: "true"
+  - enableDefaultDeny:
+      ingress: false
+    endpointSelector:
+      matchLabels:
+        k8s:io.kubernetes.pod.namespace: auth
+    ingress:
+      - fromEndpoints:
+          - matchLabels:
+              access.plexuz.xyz/auth: "true"
+  - enableDefaultDeny:
+      ingress: false
+    endpointSelector:
+      matchLabels:
+        k8s:io.kubernetes.pod.namespace: databases
+    ingress:
+      - fromEndpoints:
+          - matchLabels:
+              access.plexuz.xyz/databases: "true"
+        toPorts:
+          - ports:
+              - port: "5432"
+                protocol: TCP
+              - port: "6379"
+                protocol: TCP
   - enableDefaultDeny:
       ingress: false
     endpointSelector:

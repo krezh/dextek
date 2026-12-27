@@ -1,0 +1,84 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.plexuz.xyz/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: ai
+specs:
+  - endpointSelector:
+      matchLabels:
+        app.kubernetes.io/name: llmkube
+    ingress:
+      - fromEntities: [kube-apiserver, host, remote-node]
+        toPorts:
+          - ports:
+              - port: "9443"
+                protocol: TCP
+    egress:
+      - toEntities: [kube-apiserver]
+      - toCIDRSet:
+          - cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16]
+  - endpointSelector:
+      matchLabels:
+        inference.llmkube.dev/runtime: llamacpp
+    egress:
+      - toCIDRSet:
+          - cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16]
+  - endpointSelector:
+      matchLabels:
+        app.kubernetes.io/name: embeddingserver
+    egress:
+      - toCIDRSet:
+          - cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16]
+  - endpointSelector:
+      matchLabels:
+        app.kubernetes.io/name: toolhive-operator
+    egress:
+      - toEntities: [kube-apiserver]
+      - toCIDRSet:
+          - cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16]
+  - endpointSelector:
+      matchLabels:
+        toolhive: "true"
+    egress:
+      - toEntities: [kube-apiserver]
+      - toCIDRSet:
+          - cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16]
+  - endpointSelector:
+      matchLabels:
+        toolhive-name: grafana
+    egress:
+      - toEndpoints:
+          - matchLabels:
+              k8s:io.kubernetes.pod.namespace: monitoring
+              k8s:app: grafana
+        toPorts:
+          - ports:
+              - port: "3000"
+                protocol: TCP
+  - endpointSelector:
+      matchLabels:
+        toolhive-name: talos-mcp
+    egress:
+      - toEntities: [host, remote-node]
+        toPorts:
+          - ports:
+              - port: "50000"
+                protocol: TCP
+  - endpointSelector:
+      matchLabels:
+        app.kubernetes.io/name: virtualmcpserver
+    egress:
+      - toEndpoints:
+          - matchLabels:
+              k8s:io.kubernetes.pod.namespace: databases
+              k8s:app.kubernetes.io/name: dragonfly
+        toPorts:
+          - ports:
+              - port: "6379"
+                protocol: TCP
