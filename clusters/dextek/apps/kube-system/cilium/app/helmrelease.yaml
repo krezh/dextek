@@ -63,7 +63,7 @@ spec:
     autoDirectNodeRoutes: true
     ipv4NativeRoutingCIDR: 10.244.0.0/16
     routingMode: native
-    policyAuditMode: true
+    policyAuditMode: false
     hubble:
       enabled: true
       export:
