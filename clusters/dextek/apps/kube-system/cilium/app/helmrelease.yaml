@@ -78,9 +78,11 @@ spec:
             - node_name
             - source.namespace
             - source.pod_name
+            - source.labels
             - destination.namespace
             - destination.pod_name
             - destination_names
+            - IP.source
             - IP.destination
             - l4.TCP.destination_port
             - l4.UDP.destination_port
