@@ -68,6 +68,7 @@ spec:
               MEMINI_RERANK: http://qwen3-reranker-0-6b:8080/v1
               MEMINI_RERANK_MODEL: qwen3-reranker-0.6b
               MEMINI_RERANK_POOL: "8"
+              MEMINI_RERANK_MAX_DOC_CHARS: "1024"
               MEMINI_POSTGRES_DSN:
                 valueFrom:
                   secretKeyRef:
