@@ -1,0 +1,1794 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.plexuz.xyz/grafana.integreatly.org/grafanadashboard_v1beta1.json
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: tetragon-runtime-security
+spec:
+  allowCrossNamespaceImport: true
+  instanceSelector:
+    matchLabels:
+      dashboards: grafana
+  datasources:
+    - datasourceName: prometheus
+      inputName: DS_PROMETHEUS
+    - datasourceName: loki
+      inputName: DS_LOKI
+  json: |
+    {
+      "annotations": {
+        "list": [
+          {
+            "builtIn": 1,
+            "datasource": {
+              "type": "grafana",
+              "uid": "-- Grafana --"
+            },
+            "enable": true,
+            "hide": true,
+            "iconColor": "rgba(0, 211, 255, 1)",
+            "name": "Annotations & Alerts",
+            "type": "dashboard"
+          },
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${DS_PROMETHEUS}"
+            },
+            "enable": true,
+            "expr": "sum(increase(kube_pod_container_status_restarts_total{namespace=\"kube-system\", pod=~\"tetragon-.*\"}[$__interval])) > 0",
+            "hide": false,
+            "iconColor": "orange",
+            "name": "Tetragon restarts",
+            "step": "5m",
+            "titleFormat": "Tetragon pod restarted"
+          }
+        ]
+      },
+      "description": "Tetragon eBPF runtime security overview: UnexpectedProcess alert signals, root & network-tool executions, process ancestry chains, watched namespace coverage, and live execution stream.",
+      "editable": true,
+      "fiscalYearStartMonth": 0,
+      "graphTooltip": 1,
+      "links": [
+        {
+          "asDropdown": false,
+          "icon": "external link",
+          "includeVars": false,
+          "keepTime": true,
+          "tags": [],
+          "targetBlank": true,
+          "title": "Cilium Network Policies",
+          "tooltip": "Open Cilium Network Policies dashboard",
+          "type": "link",
+          "url": "/d/cilium-network-policies"
+        },
+        {
+          "asDropdown": false,
+          "icon": "external link",
+          "includeVars": false,
+          "keepTime": false,
+          "tags": [],
+          "targetBlank": true,
+          "title": "KGuardian (Traffic Map)",
+          "tooltip": "Open KGuardian historical eBPF traffic graph",
+          "type": "link",
+          "url": "https://kguardian.plexuz.xyz"
+        }
+      ],
+      "panels": [
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 0
+          },
+          "id": 1,
+          "title": "Overview",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "description": "Ready Tetragon eBPF DaemonSet agents across cluster nodes.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "decimals": 0,
+              "displayName": "agents ready",
+              "max": 1,
+              "min": 0,
+              "noValue": "0%",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "red"
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 0.67
+                  },
+                  {
+                    "color": "green",
+                    "value": 1
+                  }
+                ]
+              },
+              "unit": "percentunit"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 4,
+            "x": 0,
+            "y": 1
+          },
+          "id": 2,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "orientation": "auto",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value_and_name",
+            "wideLayout": true
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "expr": "count(kube_pod_status_ready{condition=\"true\", namespace=\"kube-system\", pod=~\"tetragon-[a-z0-9]{5}$\"}) / count(kube_pod_info{namespace=\"kube-system\", pod=~\"tetragon-[a-z0-9]{5}$\"})",
+              "instant": true,
+              "legendFormat": "agents ready",
+              "refId": "A"
+            }
+          ],
+          "title": "Tetragon Health",
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${DS_LOKI}"
+          },
+          "description": "Process executions matching the UnexpectedProcess Loki alert rule (non-shell/non-init parent, excluding known changedetection and pinchflat exemptions).",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "decimals": 0,
+              "displayName": "alert-worthy execs",
+              "noValue": "0",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "orange",
+                    "value": 1
+                  },
+                  {
+                    "color": "red",
+                    "value": 25
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 4,
+            "x": 4,
+            "y": 1
+          },
+          "id": 3,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "orientation": "auto",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value_and_name",
+            "wideLayout": true
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "loki",
+                "uid": "${DS_LOKI}"
+              },
+              "expr": "sum(count_over_time({namespace=\"kube-system\", container=\"export-stdout\"} | json app_namespace=\"process_exec.process.pod.namespace\", app_pod=\"process_exec.process.pod.name\", uid=\"process_exec.process.uid\", program=\"process_exec.process.binary\", started_by=\"process_exec.parent.binary\", args=\"process_exec.process.arguments\", node=\"node_name\" | program != \"\" | app_namespace=~\"${namespace:regex}\" | program=~\".*/(${binary:regex})$\" | node=~\"${node:regex}\" | uid=~\"${uid}\" | started_by !~ \"(.*/)?(sh|ash|bash|dash|zsh|ksh|busybox|catatonit|tini|dumb-init|init|runc|containerd-shim-runc-v2|erl_child_setup|[^/]+[.]sh)\" | app_pod !~ \"changedetection-.*\" or args != `-c \"cat /proc/stat 2>/dev/null | grep cpu\"` | app_pod !~ \"pinchflat-.*\" or args !~ \"/app/lib/pinchflat-[^/ ]+/priv/cmd_wrapper[.]sh /tmp/pinchflat-runtime-[0-9]+/bin/yt-dlp .*\" [$__range]))",
+              "legendFormat": "alert-worthy execs",
+              "queryType": "instant",
+              "refId": "A"
+            }
+          ],
+          "title": "Unexpected",
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${DS_LOKI}"
+          },
+          "description": "Watched shell or network-tool executions running as root (UID 0).",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "decimals": 0,
+              "displayName": "uid=0 execs",
+              "noValue": "0",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "semi-dark-red",
+                    "value": 1
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 4,
+            "x": 8,
+            "y": 1
+          },
+          "id": 4,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "orientation": "auto",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value_and_name",
+            "wideLayout": true
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "loki",
+                "uid": "${DS_LOKI}"
+              },
+              "expr": "sum(count_over_time({namespace=\"kube-system\", container=\"export-stdout\"} | json app_namespace=\"process_exec.process.pod.namespace\", uid=\"process_exec.process.uid\", program=\"process_exec.process.binary\", node=\"node_name\" | program != \"\" | uid=\"0\" | app_namespace=~\"${namespace:regex}\" | program=~\".*/(${binary:regex})$\" | node=~\"${node:regex}\" [$__range]))",
+              "legendFormat": "uid=0 execs",
+              "queryType": "instant",
+              "refId": "A"
+            }
+          ],
+          "title": "Root Executions",
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${DS_LOKI}"
+          },
+          "description": "Executions of curl, wget, nc, ncat, or socat inside watched namespaces.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "decimals": 0,
+              "displayName": "curl / wget / nc",
+              "noValue": "0",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "semi-dark-orange",
+                    "value": 1
+                  },
+                  {
+                    "color": "semi-dark-red",
+                    "value": 10
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 4,
+            "x": 12,
+            "y": 1
+          },
+          "id": 5,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "orientation": "auto",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value_and_name",
+            "wideLayout": true
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "loki",
+                "uid": "${DS_LOKI}"
+              },
+              "expr": "sum(count_over_time({namespace=\"kube-system\", container=\"export-stdout\"} | json app_namespace=\"process_exec.process.pod.namespace\", uid=\"process_exec.process.uid\", program=\"process_exec.process.binary\", node=\"node_name\" | program =~ \".*/(curl|wget|nc|ncat|socat)$\" | app_namespace=~\"${namespace:regex}\" | program=~\".*/(${binary:regex})$\" | node=~\"${node:regex}\" | uid=~\"${uid}\" [$__range]))",
+              "legendFormat": "curl / wget / nc",
+              "queryType": "instant",
+              "refId": "A"
+            }
+          ],
+          "title": "Network Tools",
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${DS_LOKI}"
+          },
+          "description": "Total watched PROCESS_EXEC events captured by Tetragon in the selected time range.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "fixedColor": "blue",
+                "mode": "fixed"
+              },
+              "decimals": 0,
+              "displayName": "total execs",
+              "noValue": "0"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 4,
+            "x": 16,
+            "y": 1
+          },
+          "id": 6,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "orientation": "auto",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value_and_name",
+            "wideLayout": true
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "loki",
+                "uid": "${DS_LOKI}"
+              },
+              "expr": "sum(count_over_time({namespace=\"kube-system\", container=\"export-stdout\"} | json app_namespace=\"process_exec.process.pod.namespace\", uid=\"process_exec.process.uid\", program=\"process_exec.process.binary\", node=\"node_name\" | program != \"\" | app_namespace=~\"${namespace:regex}\" | program=~\".*/(${binary:regex})$\" | node=~\"${node:regex}\" | uid=~\"${uid}\" [$__range]))",
+              "legendFormat": "total execs",
+              "queryType": "instant",
+              "refId": "A"
+            }
+          ],
+          "title": "Total Execs",
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "description": "Running pods inside the 4 Tetragon-watched namespaces (auth, default, downloads, immich).",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "fixedColor": "green",
+                "mode": "fixed"
+              },
+              "decimals": 0,
+              "displayName": "monitored pods",
+              "noValue": "0"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 4,
+            "x": 20,
+            "y": 1
+          },
+          "id": 7,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "orientation": "auto",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value_and_name",
+            "wideLayout": true
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "expr": "count(kube_pod_status_phase{phase=\"Running\", namespace=~\"auth|default|downloads|immich\"})",
+              "instant": true,
+              "legendFormat": "monitored pods",
+              "refId": "A"
+            }
+          ],
+          "title": "Monitored Pods",
+          "type": "stat"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 5
+          },
+          "id": 10,
+          "title": "Execution Activity Over Time",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${DS_LOKI}"
+          },
+          "description": "Watched process executions over time grouped by namespace and binary name.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
+                "axisLabel": "Execs",
+                "axisPlacement": "auto",
+                "axisSoftMin": 0,
+                "barAlignment": 0,
+                "barWidthFactor": 0.75,
+                "drawStyle": "bars",
+                "fillOpacity": 85,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "lineWidth": 2,
+                "pointSize": 5,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "showPoints": "never",
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "normal"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "decimals": 0,
+              "noValue": "No executions in range"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*(wget|curl|nc|ncat|socat)$"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "semi-dark-red",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 9,
+            "w": 15,
+            "x": 0,
+            "y": 6
+          },
+          "id": 11,
+          "interval": "15m",
+          "options": {
+            "legend": {
+              "calcs": [
+                "sum",
+                "max"
+              ],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "loki",
+                "uid": "${DS_LOKI}"
+              },
+              "expr": "sum by (series) (count_over_time({namespace=\"kube-system\", container=\"export-stdout\"} | json app_namespace=\"process_exec.process.pod.namespace\", uid=\"process_exec.process.uid\", program=\"process_exec.process.binary\", node=\"node_name\" | program != \"\" | app_namespace=~\"${namespace:regex}\" | program=~\".*/(${binary:regex})$\" | node=~\"${node:regex}\" | uid=~\"${uid}\" | label_format series=\"{{ .app_namespace }} · {{ regexReplaceAll \\\"^.*/\\\" .program \\\"\\\" }}\" [$__interval]))",
+              "legendFormat": "{{series}}",
+              "queryType": "range",
+              "refId": "A"
+            }
+          ],
+          "title": "Process Executions Timeline",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${DS_LOKI}"
+          },
+          "description": "Total watched executions grouped by namespace and binary, sorted descending.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "decimals": 0,
+              "min": 0,
+              "noValue": "No executions in range",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "blue"
+                  },
+                  {
+                    "color": "orange",
+                    "value": 20
+                  },
+                  {
+                    "color": "red",
+                    "value": 100
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 9,
+            "w": 9,
+            "x": 15,
+            "y": 6
+          },
+          "id": 12,
+          "options": {
+            "displayMode": "gradient",
+            "minVizHeight": 16,
+            "minVizWidth": 8,
+            "namePlacement": "left",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "showUnfilled": true,
+            "sizing": "auto",
+            "valueMode": "color"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "loki",
+                "uid": "${DS_LOKI}"
+              },
+              "expr": "topk(12, sum by (bucket) (count_over_time({namespace=\"kube-system\", container=\"export-stdout\"} | json app_namespace=\"process_exec.process.pod.namespace\", uid=\"process_exec.process.uid\", program=\"process_exec.process.binary\", node=\"node_name\" | program != \"\" | app_namespace=~\"${namespace:regex}\" | program=~\".*/(${binary:regex})$\" | node=~\"${node:regex}\" | uid=~\"${uid}\" | label_format bucket=\"{{ .app_namespace }} · {{ regexReplaceAll \\\"^.*/\\\" .program \\\"\\\" }}\" [$__range])))",
+              "format": "table",
+              "queryType": "instant",
+              "refId": "A"
+            }
+          ],
+          "title": "Executions by Namespace & Binary",
+          "transformations": [
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Time": true
+                },
+                "renameByName": {
+                  "bucket": "Target"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^Value.*",
+                "renamePattern": "Execs"
+              }
+            },
+            {
+              "id": "sortBy",
+              "options": {
+                "fields": {},
+                "sort": [
+                  {
+                    "desc": true,
+                    "field": "Execs"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "partitionByValues",
+              "options": {
+                "fields": [
+                  "Target"
+                ],
+                "keepFields": false
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^Execs\\s+(.*)",
+                "renamePattern": "$1"
+              }
+            }
+          ],
+          "type": "bargauge"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 15
+          },
+          "id": 20,
+          "title": "Security Signals — Unexpected Process Executions",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${DS_LOKI}"
+          },
+          "description": "Executions matching the UnexpectedProcess Loki alert rule (non-shell/non-init parent, excluding known changedetection and pinchflat exemptions).",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "custom": {
+                "align": "auto",
+                "cellOptions": {
+                  "type": "auto"
+                },
+                "filterable": true,
+                "inspect": false
+              },
+              "decimals": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text"
+                  }
+                ]
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Namespace"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 110
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Container"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 115
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "UID"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 95
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "mode": "gradient",
+                      "type": "color-background"
+                    }
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "options": {
+                          "0": {
+                            "color": "semi-dark-red",
+                            "index": 0,
+                            "text": "0 (root)"
+                          }
+                        },
+                        "type": "value"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "transparent"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Binary"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 130
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-text"
+                    }
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "options": {
+                          "pattern": ".*/(curl|wget|nc|ncat|socat)$",
+                          "result": {
+                            "color": "semi-dark-red",
+                            "index": 0
+                          }
+                        },
+                        "type": "regex"
+                      },
+                      {
+                        "options": {
+                          "pattern": ".*",
+                          "result": {
+                            "color": "orange",
+                            "index": 1
+                          }
+                        },
+                        "type": "regex"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Node"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 90
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Execs"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 130
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "mode": "gradient",
+                      "type": "gauge"
+                    }
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "orange"
+                        },
+                        {
+                          "color": "red",
+                          "value": 10
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 16
+          },
+          "id": 21,
+          "options": {
+            "cellHeight": "sm",
+            "footer": {
+              "countRows": false,
+              "enablePagination": false,
+              "fields": "",
+              "reducer": [
+                "sum"
+              ],
+              "show": false
+            },
+            "showHeader": true,
+            "sortBy": [
+              {
+                "desc": true,
+                "displayName": "Execs"
+              }
+            ]
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "loki",
+                "uid": "${DS_LOKI}"
+              },
+              "expr": "sum by (app_namespace, app_pod, container_name, uid, started_by, program, node) (count_over_time({namespace=\"kube-system\", container=\"export-stdout\"} | json app_namespace=\"process_exec.process.pod.namespace\", app_pod=\"process_exec.process.pod.name\", container_name=\"process_exec.process.pod.container.name\", uid=\"process_exec.process.uid\", program=\"process_exec.process.binary\", started_by=\"process_exec.parent.binary\", args=\"process_exec.process.arguments\", node=\"node_name\" | program != \"\" | app_namespace=~\"${namespace:regex}\" | program=~\".*/(${binary:regex})$\" | node=~\"${node:regex}\" | uid=~\"${uid}\" | started_by !~ \"(.*/)?(sh|ash|bash|dash|zsh|ksh|busybox|catatonit|tini|dumb-init|init|runc|containerd-shim-runc-v2|erl_child_setup|[^/]+[.]sh)\" | app_pod !~ \"changedetection-.*\" or args != `-c \"cat /proc/stat 2>/dev/null | grep cpu\"` | app_pod !~ \"pinchflat-.*\" or args !~ \"/app/lib/pinchflat-[^/ ]+/priv/cmd_wrapper[.]sh /tmp/pinchflat-runtime-[0-9]+/bin/yt-dlp .*\" | label_format started_by=\"{{ if .started_by }}{{ .started_by }}{{ else }}unknown{{ end }}\" [$__range]))",
+              "format": "table",
+              "queryType": "instant",
+              "refId": "A"
+            }
+          ],
+          "title": "Unexpected Process Executions (Alert Rule)",
+          "transformations": [
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Time": true
+                },
+                "indexByName": {
+                  "app_namespace": 0,
+                  "app_pod": 1,
+                  "container_name": 2,
+                  "node": 6,
+                  "program": 5,
+                  "started_by": 4,
+                  "uid": 3
+                },
+                "renameByName": {
+                  "app_namespace": "Namespace",
+                  "app_pod": "Pod",
+                  "container_name": "Container",
+                  "node": "Node",
+                  "program": "Binary",
+                  "started_by": "Parent Binary",
+                  "uid": "UID"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^Value.*",
+                "renamePattern": "Execs"
+              }
+            },
+            {
+              "id": "sortBy",
+              "options": {
+                "fields": {},
+                "sort": [
+                  {
+                    "desc": true,
+                    "field": "Execs"
+                  }
+                ]
+              }
+            }
+          ],
+          "type": "table"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 24
+          },
+          "id": 30,
+          "title": "All Process Chains & Coverage",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${DS_LOKI}"
+          },
+          "description": "Deduplicated summary of every watched parent → child process execution across watched namespaces.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "custom": {
+                "align": "auto",
+                "cellOptions": {
+                  "type": "auto"
+                },
+                "filterable": true,
+                "inspect": false
+              },
+              "decimals": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "text"
+                  }
+                ]
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Category"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 105
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "mode": "gradient",
+                      "type": "color-background"
+                    }
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "options": {
+                          "NET_TOOL": {
+                            "color": "semi-dark-red",
+                            "index": 0,
+                            "text": "NET TOOL"
+                          },
+                          "SHELL": {
+                            "color": "semi-dark-blue",
+                            "index": 1,
+                            "text": "SHELL"
+                          }
+                        },
+                        "type": "value"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Namespace"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 105
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Container"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 115
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "UID"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 95
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "mode": "gradient",
+                      "type": "color-background"
+                    }
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "options": {
+                          "0": {
+                            "color": "semi-dark-red",
+                            "index": 0,
+                            "text": "0 (root)"
+                          }
+                        },
+                        "type": "value"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "transparent"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Binary"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 130
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Execs"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 130
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "mode": "gradient",
+                      "type": "gauge"
+                    }
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "blue"
+                        },
+                        {
+                          "color": "orange",
+                          "value": 20
+                        },
+                        {
+                          "color": "red",
+                          "value": 100
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 9,
+            "w": 24,
+            "x": 0,
+            "y": 25
+          },
+          "id": 31,
+          "options": {
+            "cellHeight": "sm",
+            "footer": {
+              "countRows": false,
+              "enablePagination": false,
+              "fields": "",
+              "reducer": [
+                "sum"
+              ],
+              "show": false
+            },
+            "showHeader": true,
+            "sortBy": [
+              {
+                "desc": true,
+                "displayName": "Execs"
+              }
+            ]
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "loki",
+                "uid": "${DS_LOKI}"
+              },
+              "expr": "sum by (category, app_namespace, app_pod, container_name, uid, started_by, program) (count_over_time({namespace=\"kube-system\", container=\"export-stdout\"} | json app_namespace=\"process_exec.process.pod.namespace\", app_pod=\"process_exec.process.pod.name\", container_name=\"process_exec.process.pod.container.name\", uid=\"process_exec.process.uid\", program=\"process_exec.process.binary\", started_by=\"process_exec.parent.binary\", node=\"node_name\" | program != \"\" | app_namespace=~\"${namespace:regex}\" | program=~\".*/(${binary:regex})$\" | node=~\"${node:regex}\" | uid=~\"${uid}\" | label_format category=\"{{ if or (hasSuffix \\\"/curl\\\" .program) (hasSuffix \\\"/wget\\\" .program) (hasSuffix \\\"/nc\\\" .program) (hasSuffix \\\"/ncat\\\" .program) (hasSuffix \\\"/socat\\\" .program) }}NET_TOOL{{ else }}SHELL{{ end }}\", started_by=\"{{ if .started_by }}{{ .started_by }}{{ else }}unknown{{ end }}\" [$__range]))",
+              "format": "table",
+              "queryType": "instant",
+              "refId": "A"
+            }
+          ],
+          "title": "All Watched Execution Chains (Parent → Binary)",
+          "transformations": [
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Time": true
+                },
+                "indexByName": {
+                  "app_namespace": 1,
+                  "app_pod": 2,
+                  "category": 0,
+                  "container_name": 3,
+                  "program": 6,
+                  "started_by": 5,
+                  "uid": 4
+                },
+                "renameByName": {
+                  "app_namespace": "Namespace",
+                  "app_pod": "Pod",
+                  "category": "Category",
+                  "container_name": "Container",
+                  "program": "Binary",
+                  "started_by": "Parent Binary",
+                  "uid": "UID"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^Value.*",
+                "renamePattern": "Execs"
+              }
+            },
+            {
+              "id": "sortBy",
+              "options": {
+                "fields": {},
+                "sort": [
+                  {
+                    "desc": true,
+                    "field": "Execs"
+                  }
+                ]
+              }
+            }
+          ],
+          "type": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "description": "Running pods currently monitored by Tetragon exportAllowList across watched namespaces.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "fixedColor": "green",
+                "mode": "fixed"
+              },
+              "decimals": 0,
+              "min": 0,
+              "noValue": "0"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 10,
+            "x": 0,
+            "y": 34
+          },
+          "id": 32,
+          "options": {
+            "displayMode": "gradient",
+            "minVizHeight": 16,
+            "minVizWidth": 8,
+            "namePlacement": "left",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "showUnfilled": true,
+            "sizing": "auto",
+            "valueMode": "color"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "expr": "sort_desc(count by (namespace) (kube_pod_status_phase{phase=\"Running\", namespace=~\"auth|default|downloads|immich\"}))",
+              "instant": true,
+              "legendFormat": "{{namespace}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Monitored Pods by Watched Namespace",
+          "type": "bargauge"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${DS_LOKI}"
+          },
+          "description": "Top parent binaries spawning watched shells or network tools.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "decimals": 0,
+              "min": 0,
+              "noValue": "No executions in range",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "purple"
+                  },
+                  {
+                    "color": "orange",
+                    "value": 20
+                  },
+                  {
+                    "color": "red",
+                    "value": 100
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 14,
+            "x": 10,
+            "y": 34
+          },
+          "id": 33,
+          "options": {
+            "displayMode": "gradient",
+            "minVizHeight": 16,
+            "minVizWidth": 8,
+            "namePlacement": "left",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "showUnfilled": true,
+            "sizing": "auto",
+            "valueMode": "color"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "loki",
+                "uid": "${DS_LOKI}"
+              },
+              "expr": "topk(8, sum by (parent_short) (count_over_time({namespace=\"kube-system\", container=\"export-stdout\"} | json app_namespace=\"process_exec.process.pod.namespace\", uid=\"process_exec.process.uid\", program=\"process_exec.process.binary\", started_by=\"process_exec.parent.binary\", node=\"node_name\" | program != \"\" | app_namespace=~\"${namespace:regex}\" | program=~\".*/(${binary:regex})$\" | node=~\"${node:regex}\" | uid=~\"${uid}\" | label_format parent_short=\"{{ if .started_by }}{{ regexReplaceAll \\\"^.*/\\\" .started_by \\\"\\\" | replace \\\"containerd-shim-runc-v2\\\" \\\"containerd-shim\\\" }}{{ else }}unknown{{ end }} ({{ .app_namespace }})\" [$__range])))",
+              "format": "table",
+              "queryType": "instant",
+              "refId": "A"
+            }
+          ],
+          "title": "Top Spawning Parent Processes",
+          "transformations": [
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Time": true
+                },
+                "renameByName": {
+                  "parent_short": "Parent"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^Value.*",
+                "renamePattern": "Execs"
+              }
+            },
+            {
+              "id": "sortBy",
+              "options": {
+                "fields": {},
+                "sort": [
+                  {
+                    "desc": true,
+                    "field": "Execs"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "partitionByValues",
+              "options": {
+                "fields": [
+                  "Parent"
+                ],
+                "keepFields": false
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^Execs\\s+(.*)",
+                "renamePattern": "$1"
+              }
+            }
+          ],
+          "type": "bargauge"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 42
+          },
+          "id": 40,
+          "title": "Live Execution Log Stream",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${DS_LOKI}"
+          },
+          "description": "Formatted stream of Tetragon process_exec events with arguments (secrets redacted by Tetragon). Expand any row to inspect raw JSON.",
+          "gridPos": {
+            "h": 10,
+            "w": 24,
+            "x": 0,
+            "y": 43
+          },
+          "id": 41,
+          "options": {
+            "dedupStrategy": "none",
+            "enableInfiniteScrolling": false,
+            "enableLogDetails": true,
+            "prettifyLogMessage": false,
+            "showCommonLabels": false,
+            "showLabels": false,
+            "showTime": true,
+            "sortOrder": "Descending",
+            "wrapLogMessage": true
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "loki",
+                "uid": "${DS_LOKI}"
+              },
+              "expr": "{namespace=\"kube-system\", container=\"export-stdout\"} | json app_namespace=\"process_exec.process.pod.namespace\", app_pod=\"process_exec.process.pod.name\", container_name=\"process_exec.process.pod.container.name\", uid=\"process_exec.process.uid\", program=\"process_exec.process.binary\", started_by=\"process_exec.parent.binary\", args=\"process_exec.process.arguments\", node=\"node_name\" | program != \"\" | app_namespace=~\"${namespace:regex}\" | program=~\".*/(${binary:regex})$\" | node=~\"${node:regex}\" | uid=~\"${uid}\" | line_format \"[uid={{.uid}}] {{.app_namespace}}/{{.app_pod}} ({{.container_name}})  {{if .started_by}}{{.started_by}}{{else}}unknown{{end}}  →  {{.program}}{{if .args}} {{.args}}{{end}}  [{{.node}}]\"",
+              "queryType": "range",
+              "refId": "A"
+            }
+          ],
+          "title": "Recent Process Executions",
+          "type": "logs"
+        },
+        {
+          "collapsed": true,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 53
+          },
+          "id": 50,
+          "panels": [
+            {
+              "gridPos": {
+                "h": 8,
+                "w": 24,
+                "x": 0,
+                "y": 54
+              },
+              "id": 51,
+              "options": {
+                "code": {
+                  "language": "plaintext",
+                  "showLineNumbers": false,
+                  "showMiniMap": false
+                },
+                "content": "### Tetragon Export Scope (`kube-system/tetragon`)\n- **Watched event set:** `PROCESS_EXEC` (rate limit `60/s`, `health_check: true` excluded)\n- **Watched namespaces:** `auth` · `default` · `downloads` · `immich`\n- **Watched binaries:** Shells (`sh`, `bash`, `dash`, `ash`, `zsh`, `ksh`) and network tools (`curl`, `wget`, `nc`, `ncat`, `socat`)\n- **Secret redaction:** Arguments matching `password`, `passwd`, `token`, `secret`, or `api[_-]?key` are masked at export time.\n\n### `UnexpectedProcess` Alert Rule (`tetragon-loki-rules`)\nFires (`severity: warning`, `category: security`) when a watched binary is spawned by a parent outside the allow-listed shell/init set (`sh`, `ash`, `bash`, `dash`, `zsh`, `ksh`, `busybox`, `catatonit`, `tini`, `dumb-init`, `init`, `runc`, `containerd-shim-runc-v2`, `erl_child_setup`, `*.sh`), excluding two known benign patterns:\n- `changedetection-*`: `-c \"cat /proc/stat 2>/dev/null | grep cpu\"`\n- `pinchflat-*`: `/app/lib/pinchflat-.../priv/cmd_wrapper.sh /tmp/pinchflat-runtime-.../bin/yt-dlp ...`",
+                "mode": "markdown"
+              },
+              "title": "Tetragon Policy & Alert Reference",
+              "type": "text"
+            }
+          ],
+          "title": "Tetragon Policy & Alert Reference",
+          "type": "row"
+        }
+      ],
+      "refresh": "1m",
+      "schemaVersion": 42,
+      "tags": [
+        "tetragon",
+        "ebpf",
+        "runtime-security",
+        "security"
+      ],
+      "templating": {
+        "list": [
+          {
+            "allValue": ".*",
+            "current": {
+              "selected": true,
+              "text": [
+                "All"
+              ],
+              "value": [
+                "$__all"
+              ]
+            },
+            "hide": 0,
+            "includeAll": true,
+            "label": "Namespace",
+            "multi": true,
+            "name": "namespace",
+            "options": [
+              {
+                "selected": true,
+                "text": "All",
+                "value": "$__all"
+              },
+              {
+                "selected": false,
+                "text": "auth",
+                "value": "auth"
+              },
+              {
+                "selected": false,
+                "text": "default",
+                "value": "default"
+              },
+              {
+                "selected": false,
+                "text": "downloads",
+                "value": "downloads"
+              },
+              {
+                "selected": false,
+                "text": "immich",
+                "value": "immich"
+              }
+            ],
+            "query": "auth,default,downloads,immich",
+            "type": "custom"
+          },
+          {
+            "allValue": ".*",
+            "current": {
+              "selected": true,
+              "text": [
+                "All"
+              ],
+              "value": [
+                "$__all"
+              ]
+            },
+            "hide": 0,
+            "includeAll": true,
+            "label": "Binary",
+            "multi": true,
+            "name": "binary",
+            "options": [
+              {
+                "selected": true,
+                "text": "All",
+                "value": "$__all"
+              },
+              {
+                "selected": false,
+                "text": "sh",
+                "value": "sh"
+              },
+              {
+                "selected": false,
+                "text": "bash",
+                "value": "bash"
+              },
+              {
+                "selected": false,
+                "text": "dash",
+                "value": "dash"
+              },
+              {
+                "selected": false,
+                "text": "ash",
+                "value": "ash"
+              },
+              {
+                "selected": false,
+                "text": "zsh",
+                "value": "zsh"
+              },
+              {
+                "selected": false,
+                "text": "ksh",
+                "value": "ksh"
+              },
+              {
+                "selected": false,
+                "text": "curl",
+                "value": "curl"
+              },
+              {
+                "selected": false,
+                "text": "wget",
+                "value": "wget"
+              },
+              {
+                "selected": false,
+                "text": "nc",
+                "value": "nc"
+              },
+              {
+                "selected": false,
+                "text": "ncat",
+                "value": "ncat"
+              },
+              {
+                "selected": false,
+                "text": "socat",
+                "value": "socat"
+              }
+            ],
+            "query": "sh,bash,dash,ash,zsh,ksh,curl,wget,nc,ncat,socat",
+            "type": "custom"
+          },
+          {
+            "allValue": ".*",
+            "current": {
+              "selected": true,
+              "text": [
+                "All"
+              ],
+              "value": [
+                "$__all"
+              ]
+            },
+            "hide": 0,
+            "includeAll": true,
+            "label": "Node",
+            "multi": true,
+            "name": "node",
+            "options": [
+              {
+                "selected": true,
+                "text": "All",
+                "value": "$__all"
+              },
+              {
+                "selected": false,
+                "text": "ms01-01",
+                "value": "ms01-01"
+              },
+              {
+                "selected": false,
+                "text": "ms01-02",
+                "value": "ms01-02"
+              },
+              {
+                "selected": false,
+                "text": "ms01-03",
+                "value": "ms01-03"
+              }
+            ],
+            "query": "ms01-01,ms01-02,ms01-03",
+            "type": "custom"
+          },
+          {
+            "current": {
+              "selected": true,
+              "text": "All",
+              "value": ".*"
+            },
+            "hide": 0,
+            "includeAll": false,
+            "label": "UID",
+            "multi": false,
+            "name": "uid",
+            "options": [
+              {
+                "selected": true,
+                "text": "All",
+                "value": ".*"
+              },
+              {
+                "selected": false,
+                "text": "Root (0)",
+                "value": "0"
+              },
+              {
+                "selected": false,
+                "text": "Non-Root",
+                "value": "[1-9][0-9]*"
+              }
+            ],
+            "query": "All : .*, Root (0) : 0, Non-Root : [1-9][0-9]*",
+            "type": "custom"
+          }
+        ]
+      },
+      "time": {
+        "from": "now-24h",
+        "to": "now"
+      },
+      "timepicker": {},
+      "timezone": "browser",
+      "title": "Tetragon | Runtime Security",
+      "uid": "tetragon-runtime-security",
+      "version": 0,
+      "weekStart": "",
+      "__inputs": [
+        {
+          "name": "DS_PROMETHEUS",
+          "label": "Prometheus",
+          "description": "",
+          "type": "datasource",
+          "pluginId": "prometheus",
+          "pluginName": "Prometheus"
+        },
+        {
+          "name": "DS_LOKI",
+          "label": "Loki",
+          "description": "",
+          "type": "datasource",
+          "pluginId": "loki",
+          "pluginName": "Loki"
+        }
+      ]
+    }
