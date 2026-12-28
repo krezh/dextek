@@ -3,11 +3,12 @@
 locals {
   infisical_project_id = "5e13949c-f810-489d-88bd-0749b9474dbb"
   infisical_env        = "default"
+  infisical_tofu_env   = "tofu"
 }
 
 ephemeral "infisical_secret" "authentik_token" {
   name         = "AUTHENTIK_TOKEN"
-  env_slug     = local.infisical_env
+  env_slug     = local.infisical_tofu_env
   workspace_id = local.infisical_project_id
   folder_path  = "/Terraform/Authentik/Authentik"
 }

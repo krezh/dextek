@@ -1,6 +1,6 @@
 locals {
   infisical_project_id = "5e13949c-f810-489d-88bd-0749b9474dbb"
-  infisical_env        = "default"
+  infisical_env        = "tofu"
 }
 
 data "infisical_secrets" "routeros" {
