@@ -24,7 +24,7 @@ spec:
           gluetun:
             image:
               repository: ghcr.io/qdm12/gluetun
-              tag: latest@sha256:1f3af7a5787debc28a72b739caf1e8602f71241b95da3878372aaf050ce39b95 # needs the port forwarding retry due in v3.41.4
+              tag: latest@sha256:e8869fcde7172f9f2bf59ec3ab1674d303757b965146985fd3bdb0bdd492b93b # needs the port forwarding retry due in v3.41.4
             restartPolicy: Always
             env:
               PUID: "0"
