@@ -120,8 +120,9 @@ resource "docker_container" "crowdsec" {
   }
 
   volumes {
+    # Must sort after geoip-enrich.yaml so ASNNumber is populated
     host_path      = "/opt/crowdsec/whitelists"
-    container_path = "/etc/crowdsec/parsers/s02-enrich/custom"
+    container_path = "/etc/crowdsec/parsers/s02-enrich/zz-custom"
     read_only      = true
   }
 
@@ -160,6 +161,12 @@ resource "docker_container" "crowdsec" {
   log_opts = {
     max-size = "10m"
     max-file = "3"
+  }
+
+  lifecycle {
+    replace_triggered_by = [
+      ssh_resource.crowdsec_config,
+    ]
   }
 }
 
