@@ -10,7 +10,7 @@ ephemeral "infisical_secret" "authentik_token" {
   name         = "AUTHENTIK_TOKEN"
   env_slug     = local.infisical_tofu_env
   workspace_id = local.infisical_project_id
-  folder_path  = "/Terraform/Authentik/Authentik"
+  folder_path  = "/Terraform/Authentik"
 }
 
 data "infisical_secrets" "grafana" {
