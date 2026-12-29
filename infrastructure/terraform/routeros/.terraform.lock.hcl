@@ -27,6 +27,7 @@ provider "registry.opentofu.org/infisical/infisical" {
     "zh:6bfebd9bffbae659055ef3ba10d337dc6c3081df9b7c2248e236624eee069771",
     "zh:8564769c27ff1403a41fbdfaa918d5c5e2b50df27f15e19de1093e201df5167d",
     "zh:88c93582cbe7d12ec3226aaa622c5e4523d2e776dc7e994aba06e71c567d6b31",
+    "zh:890df766e9b839623b1f0437355032a3c006226a6c200cd911e15ee1a9014e9f",
     "zh:b8ad934ff22bfce1ff38d9294975ec87022dc09ca538460b2465d85164b8810a",
     "zh:e78c616e2c65e8b3fad5ca40200212f149582ff98e857c8967924617ad783088",
     "zh:ea0144a74165a38f20733206f9bb4d2a955cc56069f85317c878a1be173c3c44",
@@ -38,7 +39,20 @@ provider "registry.opentofu.org/terraform-routeros/routeros" {
   version     = "1.99.1"
   constraints = "1.99.1"
   hashes = [
+    "h1:1KWPcLddi3UAXMa7ZFi/IcniAOnMaRgxSreQgY5UpvU=",
+    "h1:5QGT+Dt9Gdy6BfGguoX+Zx3zBt+84ZMDgS5Ma0IBB+c=",
+    "h1:5djJeu4l5UiJKbvTy02ZtrizymGivxOtl9oLR1uCSyE=",
+    "h1:5wO5v4Xyi2XxOAPObwHLQEs1/zAGBeqjnC0yng+ZBS8=",
+    "h1:DweIuEd2oFIBgsc8oAsPR/X4ioHmXBH0UsSMJGtp0uc=",
+    "h1:OqlmH3ZKk+SiMHRRiBnirAsSxoDLC5xhHmODj5kIy1Q=",
+    "h1:PoQv4kGpY+nZvg3ewZEAj/64TVAiGKEpWld167c1L9M=",
+    "h1:RfI38WE27X14QTsErxS6jsnSTMgngyilSeH8Ygyn8IY=",
+    "h1:SamSNQ3L/s63YcwlHvhvXKhjqHIDbiSkqKvBL+r1+uU=",
     "h1:slX5FrpPj7cboNLs4mb8UULrEqO18Q41SleUc2SaaXg=",
+    "h1:t/hSx26sCh+A0Sj28XmbfP7BbFHqkdzy9+muPkS9IyY=",
+    "h1:tZS1iS4I2MOCZ891qD7PGWwOz6kVLVF7iyi5fbKBS7g=",
+    "h1:uhvBYkHmx6pZ9PsR2H42j096fJLpfVvtJJffuJigtII=",
+    "h1:xYFAufza35FKXMWmcX4ctp98uWB1wny5xSoa6WIX81o=",
     "zh:1d94c6bfa50af17b02608b9dc050767aaaf665bb03fd6ef5dcb0ed20153d0349",
     "zh:224f0a7828291e9535769706a1fae30c10fd15cd3fdcb8094fdffcb83f91671b",
     "zh:3765f09dd024c39cb850a8f6e6d3cc3a3018ece1209e7b7473a489d639e12c8f",

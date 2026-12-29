@@ -276,11 +276,11 @@ module "oauth_apps" {
       access_groups = [
         data.authentik_group.superuser.id
       ]
-      client_id        = "leavarr"
-      meta_icon        = ""
-      meta_launch_url  = "blank://blank"
-      redirect_uris    = ["http://127.0.0.1:8080/api/sign-in/sso/callback"]
-      meta_description = "Media cleanup"
+      client_id          = "leavarr"
+      meta_icon          = "https://raw.githubusercontent.com/krezh/leavarr/main/web/public/favicon.svg"
+      redirect_uri_paths = ["/api/sign-in/sso/callback"]
+      redirect_uris      = ["http://127.0.0.1:8080/api/sign-in/sso/callback"]
+      meta_description   = "Media cleanup"
     }
   }
 }

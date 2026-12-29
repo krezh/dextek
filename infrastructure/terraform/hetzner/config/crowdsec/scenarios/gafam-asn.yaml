@@ -2,7 +2,7 @@ type: trigger
 name: custom/gafam-asn
 description: "Ban traffic from GAFAM (Google, Apple, Facebook/Meta, Amazon, Microsoft) AS numbers"
 filter: >-
-  evt.Meta.ASNumber in [
+  evt.Meta.ASNNumber in [
     "15169", "396982",
     "714", "6185",
     "32934", "63293",

@@ -3,4 +3,4 @@ description: "Whitelist home ISP (AS8434)"
 whitelist:
   reason: "home ISP"
   expression:
-    - evt.Meta.ASNumber == "8434"
+    - evt.Meta.ASNNumber == "8434"
