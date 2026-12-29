@@ -12,6 +12,9 @@ _default:
 # Sync Recipes
 mod sync '.just/sync.just'
 
+# Infisical Recipes
+mod infisical '.just/infisical.just'
+
 # Kube Recipes
 mod kube '.just/kube.just'
 
