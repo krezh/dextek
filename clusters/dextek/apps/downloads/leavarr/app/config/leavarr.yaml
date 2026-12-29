@@ -1,0 +1,105 @@
+database:
+  url: { env: DATABASE_URL }
+
+sign_in:
+  url: https://leavarr.plexuz.xyz
+  session: 30d
+  servers: [plex/main, jellyfin/main]
+  sso:
+    name: Authentik
+    issuer: https://sso.plexuz.xyz/application/o/leavarr/
+    client_id: leavarr
+    client_secret: { env: OIDC_CLIENT_SECRET }
+    groups_claim: groups
+    admin_group: superuser
+
+protection:
+  durations: [30d, 90d, 6mo]
+
+load_every: 2h
+
+notifications:
+  ending_before: 3d
+  leavarr: { send: [protection_requested, protection_decided, protection_ending, failed] }
+
+connections:
+  plex:
+    - name: main
+      url: http://plex.default.svc.cluster.local:32400
+      api_key: { env: PLEX_TOKEN }
+  jellyfin:
+    - name: main
+      url: http://jellyfin.default.svc.cluster.local:8096
+      api_key: { env: JELLYFIN_API_KEY }
+  sonarr:
+    - name: main
+      url: http://sonarr.downloads.svc.cluster.local
+      api_key: { env: SONARR_API_KEY }
+  radarr:
+    - name: main
+      url: http://radarr.downloads.svc.cluster.local
+      api_key: { env: RADARR_API_KEY }
+  tracearr:
+    - name: main
+      url: http://tracearr.default.svc.cluster.local:3000
+      api_key: { env: TRACEARR_API_KEY }
+  seerr:
+    - name: plex
+      url: http://jellyseerr.downloads.svc.cluster.local
+      api_key: { env: JELLYSEERR_API_KEY }
+    - name: jellyfin
+      url: http://jellyseerr-jf.downloads.svc.cluster.local
+      api_key: { env: JELLYSEERR_API_KEY }
+
+rules:
+  - name: Movies
+    for: movies
+    servers: [plex/main, jellyfin/main]
+    libraries: { exclude: ["-*"] }
+    manager: radarr/main
+    grace_period: 60d
+    missing_watch_data: skip
+    not_in_manager: skip
+    still_seeding: ignore
+    steps: [delete, remove_from_seerr]
+    when:
+      any:
+        - all:
+            - { field: requested, is: equals, value: true }
+            - { field: watched_by, is: contains_any, other: requested_by }
+            - { field: downloaded, is: older_than, value: 30d }
+        - all:
+            - { field: requested, is: equals, value: true }
+            - { field: downloaded, is: older_than, value: 60d }
+            - { field: last_watched, is: empty }
+        - { field: last_watched, is: older_than, value: 1y }
+        - all:
+            - { field: last_watched, is: empty }
+            - { field: downloaded, is: older_than, value: 2y }
+  - name: Series and Anime
+    for: series
+    servers: [plex/main, jellyfin/main]
+    libraries: { include: ["*"] }
+    manager: sonarr/main
+    grace_period: 60d
+    missing_watch_data: skip
+    not_in_manager: skip
+    still_seeding: ignore
+    returning_series: wait
+    steps: [delete, remove_from_seerr]
+    when:
+      any:
+        - all:
+            - { field: requested, is: equals, value: true }
+            - { field: last_watched, is: older_than, value: 60d }
+        - all:
+            - { field: requested, is: equals, value: true }
+            - { field: episodes_watched, is: equals, value: 0 }
+            - { field: last_episode_added, is: older_than, value: 60d }
+        - all:
+            - { field: requested, is: equals, value: true }
+            - { field: watched_every_episode, is: contains_any, other: requested_by }
+        - { field: last_watched, is: older_than, value: 1y }
+        - all:
+            - { field: last_watched, is: empty }
+            - { field: last_episode_added, is: older_than, value: 2y }

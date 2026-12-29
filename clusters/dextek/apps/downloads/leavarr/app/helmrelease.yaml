@@ -1,0 +1,109 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app leavarr
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: leavarr
+  values:
+    defaultPodOptions:
+      labels:
+        access.plexuz.xyz/default: "true"
+        access.plexuz.xyz/internet: "true"
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+    controllers:
+      app:
+        strategy: Recreate
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: ghcr.io/krezh/leavarr
+              tag: 0.1.0@sha256:f707391060db3fe123088a6adea9e220cdd1a09aa91f4d236eecc15204d31e1b
+            env:
+              LEAVARR_CONFIG: /config/leavarr.yaml
+              LEAVARR_LISTEN_ADDR: ":8080"
+              LEAVARR_METRICS_ADDR: ":9090"
+              DATABASE_URL:
+                valueFrom:
+                  secretKeyRef:
+                    name: leavarr-postgres
+                    key: url
+            envFrom:
+              - secretRef:
+                  name: leavarr-secret
+            probes:
+              liveness: &probes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: &port 8080
+                  initialDelaySeconds: 0
+                  periodSeconds: 10
+                  timeoutSeconds: 1
+                  failureThreshold: 3
+              readiness: *probes
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: *port
+                  periodSeconds: 5
+                  timeoutSeconds: 1
+                  failureThreshold: 30
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+            resources:
+              requests:
+                cpu: 10m
+                memory: 128M
+              limits:
+                memory: 512M
+    service:
+      app:
+        controller: app
+        ports:
+          http:
+            port: *port
+          metrics:
+            port: 9090
+    serviceMonitor:
+      app:
+        serviceName: *app
+        endpoints:
+          - port: metrics
+    route:
+      app:
+        hostnames: ["{{ .Release.Name }}.plexuz.xyz"]
+        parentRefs:
+          - name: gateway-external
+            namespace: network
+            sectionName: https
+        rules:
+          - backendRefs:
+              - name: *app
+                port: *port
+    persistence:
+      config:
+        type: configMap
+        name: leavarr-configmap
+        globalMounts:
+          - path: /config/leavarr.yaml
+            subPath: leavarr.yaml
+            readOnly: true
