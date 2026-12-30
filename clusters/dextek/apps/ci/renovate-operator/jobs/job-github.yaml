@@ -9,7 +9,7 @@ spec:
     labels:
       access.plexuz.xyz/databases: "true"
       access.plexuz.xyz/internet: "true"
-  image: ghcr.io/krezh/renovate-nix:45.57.3@sha256:17d7a932bac3bd2b422d805cdf976e4bee4ec9750f57ffc1ec8f17d5ed77c9a7
+  image: ghcr.io/krezh/renovate-nix:45.59.1@sha256:12a0f4abaf075246e518bc9cddc27ef1bb7b66662092c4386af7d953e1758b93
   discoverTopics:
     - renovate
   discoveryFilters:
