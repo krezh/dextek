@@ -27,7 +27,7 @@ spec:
           app:
             image:
               repository: ghcr.io/home-operations/sabnzbd
-              tag: 5.2.0
+              tag: 5.2.1
             env:
               SABNZBD__PORT: &port 8080
               SABNZBD__VERIFY_XFF_HEADER: "1"
