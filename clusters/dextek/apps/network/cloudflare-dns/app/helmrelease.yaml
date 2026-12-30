@@ -30,6 +30,7 @@ spec:
       - --crd-source-kind=DNSEndpoint
       - --gateway-name=gateway-external
       - --zone-id-filter=$(CF_ZONE_ID)
+      - --annotation-prefix=external-dns.alpha.kubernetes.io/
       - --annotation-filter=external-dns.alpha.kubernetes.io/exclude notin (true)
       - --label-filter=external-dns.alpha.kubernetes.io/provider notin (unifi)
     triggerLoopOnEvent: true
