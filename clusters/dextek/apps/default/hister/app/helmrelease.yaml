@@ -74,7 +74,7 @@ spec:
         hostnames:
           - "{{ .Release.Name }}.plexuz.xyz"
         parentRefs:
-          - name: gateway-external
+          - name: gateway-internal
             namespace: network
             sectionName: https
         rules:
