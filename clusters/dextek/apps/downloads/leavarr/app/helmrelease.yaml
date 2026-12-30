@@ -29,7 +29,7 @@ spec:
           app:
             image:
               repository: ghcr.io/krezh/leavarr
-              tag: 0.1.0@sha256:f707391060db3fe123088a6adea9e220cdd1a09aa91f4d236eecc15204d31e1b
+              tag: 0.1.1@sha256:b9bedd1f299d2ec06cfa11322d2db0e725e4ee652ccf16f0658ce6ee9debd160
             env:
               LEAVARR_CONFIG: /config/leavarr.yaml
               LEAVARR_LISTEN_ADDR: ":8080"
