@@ -79,7 +79,7 @@ rules:
   - name: Series and Anime
     for: series
     servers: [plex/main, jellyfin/main]
-    libraries: { include: ["*"] }
+    libraries: { exclude: ["-*"] }
     manager: sonarr/main
     grace_period: 60d
     missing_watch_data: skip
