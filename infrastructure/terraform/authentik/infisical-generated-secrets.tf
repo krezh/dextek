@@ -16,6 +16,7 @@ locals {
     hubble           = "Hubble"
     kguardian        = "Kguardian"
     leavarr          = "Leavarr"
+    tracearr         = "Tracearr"
   }
 
   # Only apps whose Infisical folder doesn't exist yet. The rest use a literal
