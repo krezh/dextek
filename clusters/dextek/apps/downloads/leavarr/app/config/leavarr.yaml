@@ -22,6 +22,14 @@ removal:
   max_titles: 10
   max_size: 500 GB
 
+time_left_icon:
+  servers: [plex/main, jellyfin/main]
+  show_before: 60d
+  position: top_left
+  text: Leaves {date}
+  background: "#b3261e"
+  color: "#ffffff"
+
 notifications:
   leaving_before: 7d
   ending_before: 3d
@@ -71,7 +79,7 @@ rules:
     missing_watch_data: skip
     not_in_manager: skip
     still_seeding: ignore
-    steps: [delete, remove_from_seerr]
+    steps: [delete, remove_from_seerr, show_time_left]
     when:
       any:
         - all:
@@ -96,7 +104,7 @@ rules:
     not_in_manager: skip
     still_seeding: ignore
     returning_series: wait
-    steps: [delete, remove_from_seerr]
+    steps: [delete, remove_from_seerr, show_time_left]
     when:
       any:
         - all:
