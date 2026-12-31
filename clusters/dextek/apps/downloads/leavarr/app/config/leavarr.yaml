@@ -74,7 +74,7 @@ rules:
   - name: Movies
     for: movies
     servers: [plex/main, jellyfin/main]
-    libraries: { exclude: ["-*"] }
+    libraries: { include: [Movies] }
     manager: radarr/main
     grace_period: 60d
     missing_watch_data: skip
