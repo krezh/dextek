@@ -22,14 +22,6 @@ removal:
   max_titles: 10
   max_size: 500 GB
 
-time_left_icon:
-  servers: [plex/main, jellyfin/main]
-  show_before: 61d
-  position: top_left
-  text: Leaves {date}
-  background: "#b3261e"
-  color: "#ffffff"
-
 notifications:
   leaving_before: 7d
   ending_before: 3d
@@ -121,18 +113,3 @@ rules:
         - all:
             - { field: last_watched, is: empty }
             - { field: last_episode_added, is: older_than, value: 2y }
-  - name: Poster test
-    for: movies
-    servers: [plex/main, jellyfin/main]
-    libraries: { exclude: ["-*"] }
-    manager: radarr/main
-    grace_period: 60d
-    missing_watch_data: skip
-    not_in_manager: skip
-    still_seeding: ignore
-    steps: [{ add_tag: leavarr-poster-test }, show_time_left]
-    when:
-      all:
-        - { field: year, is: equals, value: 2022 }
-        - { field: size, is: more_than, value: 6922 MB }
-        - { field: size, is: less_than, value: 6923 MB }
