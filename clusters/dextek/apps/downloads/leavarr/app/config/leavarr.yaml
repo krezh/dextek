@@ -98,7 +98,7 @@ rules:
   - name: Series
     for: series
     servers: [plex/main, jellyfin/main]
-    libraries: { exclude: ["-*", Anime] }
+    libraries: { include: [TV Shows, Shows] }
     manager: sonarr/main
     grace_period: 60d
     missing_watch_data: skip
@@ -125,7 +125,7 @@ rules:
   - name: Anime
     for: series
     servers: [plex/main, jellyfin/main]
-    libraries: { include: [Anime], exclude: ["-*"] }
+    libraries: { include: [Anime] }
     manager: sonarr/main
     grace_period: 60d
     missing_watch_data: skip
