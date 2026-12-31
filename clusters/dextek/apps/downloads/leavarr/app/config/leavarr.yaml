@@ -95,10 +95,37 @@ rules:
         - all:
             - { field: last_watched, is: empty }
             - { field: downloaded, is: older_than, value: 2y }
-  - name: Series and Anime
+  - name: Series
     for: series
     servers: [plex/main, jellyfin/main]
-    libraries: { exclude: ["-*"] }
+    libraries: { exclude: ["-*", Anime] }
+    manager: sonarr/main
+    grace_period: 60d
+    missing_watch_data: skip
+    not_in_manager: skip
+    still_seeding: ignore
+    returning_series: wait
+    steps: [delete, remove_from_seerr, show_time_left, tag_while_waiting]
+    when:
+      any:
+        - all:
+            - { field: requested, is: equals, value: true }
+            - { field: last_watched, is: older_than, value: 60d }
+        - all:
+            - { field: requested, is: equals, value: true }
+            - { field: episodes_watched, is: equals, value: 0 }
+            - { field: last_episode_added, is: older_than, value: 60d }
+        - all:
+            - { field: requested, is: equals, value: true }
+            - { field: watched_every_episode, is: contains_any, other: requested_by }
+        - { field: last_watched, is: older_than, value: 1y }
+        - all:
+            - { field: last_watched, is: empty }
+            - { field: last_episode_added, is: older_than, value: 2y }
+  - name: Anime
+    for: series
+    servers: [plex/main, jellyfin/main]
+    libraries: { include: [Anime], exclude: ["-*"] }
     manager: sonarr/main
     grace_period: 60d
     missing_watch_data: skip
