@@ -18,9 +18,19 @@ protection:
 
 load_every: 2h
 
+removal:
+  max_titles: 10
+  max_size: 500 GB
+
 notifications:
+  leaving_before: 7d
   ending_before: 3d
-  leavarr: { send: [protection_requested, protection_decided, protection_ending, failed] }
+  leavarr: { send: [leaving, limit_reached, protection_requested, protection_decided, protection_ending, failed] }
+  gotify:
+    - name: main
+      url: http://gotify.default.svc.cluster.local:8080
+      token: { env: GOTIFY_TOKEN }
+      send: [leaving, limit_reached, protection_requested, failed]
 
 connections:
   plex:
