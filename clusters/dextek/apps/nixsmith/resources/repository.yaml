@@ -11,3 +11,4 @@ spec:
   cacheRef:
     name: main
   publicRead: true
+  acceptFlakeConfig: true
