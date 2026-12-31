@@ -1,0 +1,12 @@
+---
+apiVersion: nixsmith.dev/v1alpha1
+kind: Cache
+metadata:
+  name: main
+spec:
+  public: true
+  signingKeySecretRef:
+    name: nixsmith-main-signing
+  retention:
+    maxAge: 60d
+    maxSize: 300Gi

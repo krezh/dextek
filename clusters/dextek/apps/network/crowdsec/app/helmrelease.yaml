@@ -20,6 +20,14 @@ spec:
     config:
       parsers:
         s02-enrich:
+          nixsmith-cache-whitelist.yaml: |
+            name: dextek/nixsmith-cache-whitelist
+            description: Exclude Nix cache protocol requests from HTTP attack scenarios
+            filter: "evt.Meta.log_type == 'http_access-log' && evt.Meta.target_fqdn == 'nixsmith.plexuz.xyz' && evt.Meta.http_verb in ['GET', 'HEAD']"
+            whitelist:
+              reason: Nix cache misses and parallel downloads are normal client behavior
+              expression:
+                - "evt.Meta.http_path matches '^/cache/[^/]+/(nix-cache-info|[0-9abcdfghijklmnpqrsvwxyz]{32}[.]narinfo|nar/[0-9a-f-]+[.]nar[.]zst)$'"
           xilo-cache-whitelist.yaml: |
             name: dextek/xilo-cache-whitelist
             description: Exclude Nix cache protocol requests from HTTP attack scenarios

@@ -1,0 +1,43 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.plexuz.xyz/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: nixsmith
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: nixsmith
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: nixsmith-builds
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+  egress:
+    - toEntities: [kube-apiserver]
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: rook-ceph
+            k8s:app: rook-ceph-rgw
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.plexuz.xyz/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: untrusted
+  namespace: nixsmith-builds
+spec:
+  endpointSelector:
+    matchLabels:
+      nixsmith.dev/trust: untrusted
+  egressDeny:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: network

@@ -1,0 +1,19 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ./namespace.yaml
+  - ./networkpolicy.yaml
+  - ./ks.yaml
+components:
+  - ../../../shared/components/flux-alerts
+  - ../../../shared/components/network-isolation
+transformers:
+  - |-
+    apiVersion: builtin
+    kind: NamespaceTransformer
+    metadata:
+      name: not-used
+      namespace: nixsmith
+    unsetOnly: true

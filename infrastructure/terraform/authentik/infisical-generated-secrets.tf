@@ -16,6 +16,7 @@ locals {
     hubble           = "Hubble"
     kguardian        = "Kguardian"
     leavarr          = "Leavarr"
+    nixsmith         = "Nixsmith"
     tracearr         = "Tracearr"
   }
 

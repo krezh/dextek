@@ -1,0 +1,10 @@
+---
+apiVersion: nixsmith.dev/v1alpha1
+kind: GitHost
+metadata:
+  name: github
+spec:
+  type: github
+  url: https://github.com
+  credentialsSecretRef:
+    name: nixsmith-github

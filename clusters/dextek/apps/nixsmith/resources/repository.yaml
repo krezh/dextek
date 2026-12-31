@@ -1,0 +1,13 @@
+---
+apiVersion: nixsmith.dev/v1alpha1
+kind: Repository
+metadata:
+  name: dotnix
+spec:
+  gitHostRef:
+    name: github
+  owner: krezh
+  name: dotnix
+  cacheRef:
+    name: main
+  publicRead: true

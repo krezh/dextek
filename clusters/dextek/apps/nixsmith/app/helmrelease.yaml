@@ -1,0 +1,55 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.plexuz.xyz/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: nixsmith
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: nixsmith
+  values:
+    publicUrl: https://nixsmith.plexuz.xyz
+    database:
+      existingSecret:
+        name: nixsmith-postgres
+        key: url
+    s3:
+      bucket: nixsmith
+      endpoint: http://rook-ceph-rgw-ceph-objectstore.rook-ceph.svc
+      existingSecret: nixsmith-bucket
+    webhooks:
+      existingSecret:
+        name: nixsmith-secret
+        key: webhook-key
+    oidc:
+      issuer: https://sso.plexuz.xyz/application/o/nixsmith/
+      group: superuser
+      existingSecret:
+        name: nixsmith-secret
+    workers:
+      namespace: nixsmith-builds
+      createNamespace: false
+      maxPods: 6
+    builderPolicy:
+      spec:
+        seccompProfile: profiles/nixsmith-builder.json
+    defaultPodOptions:
+      labels:
+        access.plexuz.xyz/internet: "true"
+    controllers:
+      server:
+        replicas: 2
+        annotations:
+          reloader.stakater.com/auto: "true"
+    route:
+      server:
+        enabled: true
+        parentRefs:
+          - name: gateway-external
+            namespace: network
+            sectionName: https
+    podMonitor:
+      server:
+        enabled: true

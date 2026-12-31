@@ -282,5 +282,15 @@ module "oauth_apps" {
       redirect_uris      = ["http://127.0.0.1:8080/api/sign-in/sso/callback"]
       meta_description   = "Media cleanup"
     }
+    nixsmith = {
+      app_group = "Infrastructure"
+      access_groups = [
+        data.authentik_group.superuser.id
+      ]
+      client_id          = "nixsmith"
+      meta_icon          = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/nixos.svg"
+      redirect_uri_paths = ["/auth/callback"]
+      meta_description   = "Nix builds and cache"
+    }
   }
 }

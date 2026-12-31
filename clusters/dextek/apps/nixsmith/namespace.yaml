@@ -1,0 +1,20 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: nixsmith
+  labels:
+    goldilocks.fairwinds.com/enabled: "true"
+    pod-security.kubernetes.io/enforce: baseline
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: nixsmith-builds
+  labels:
+    pod-security.kubernetes.io/enforce: baseline
+  annotations:
+    k8tz.io/inject: "false"
+    kustomize.toolkit.fluxcd.io/prune: disabled

@@ -24,3 +24,4 @@ spec:
     enableDiscoveryDaemon: true
     monitoring:
       enabled: true
+    obcAllowAdditionalConfigFields: maxObjects,maxSize,bucketLifecycle
