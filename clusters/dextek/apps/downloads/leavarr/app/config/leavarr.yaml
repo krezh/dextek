@@ -79,7 +79,6 @@ rules:
     grace_period: 60d
     missing_watch_data: skip
     not_in_manager: skip
-    still_seeding: ignore
     steps: [delete, remove_from_seerr, show_time_left, tag_while_waiting]
     when:
       any:
@@ -103,7 +102,6 @@ rules:
     grace_period: 60d
     missing_watch_data: skip
     not_in_manager: skip
-    still_seeding: ignore
     returning_series: wait
     steps: [delete, remove_from_seerr, show_time_left, tag_while_waiting]
     when:
@@ -130,7 +128,6 @@ rules:
     grace_period: 60d
     missing_watch_data: skip
     not_in_manager: skip
-    still_seeding: ignore
     returning_series: wait
     steps: [delete, remove_from_seerr, show_time_left, tag_while_waiting]
     when:
