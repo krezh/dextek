@@ -10,5 +10,7 @@ spec:
   name: dotnix
   cacheRef:
     name: main
+  pullRequests:
+    extraAuthors: ["dextek-bot[bot]"]
   publicRead: true
   acceptFlakeConfig: true
