@@ -17,7 +17,6 @@ resources:
   - ./jellyfin/ks.yaml
   - ./stash/ks.yaml
   - ./tracearr/ks.yaml
-  - ./rewindarr/ks.yaml
   - ./librespeed/ks.yaml
   - ./chaski/ks.yaml
   - ./miniflux/ks.yaml
