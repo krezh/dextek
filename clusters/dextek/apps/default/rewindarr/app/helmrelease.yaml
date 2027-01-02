@@ -23,11 +23,29 @@ spec:
     controllers:
       app:
         strategy: Recreate
-        containers:
-          app:
-            image:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        initContainers:
+          configure:
+            image: &image
               repository: ghcr.io/raunot/rewindarr
               tag: 5.21.0@sha256:e426df40d17175b8ca2c0afe6f8769f850b9954f2451585ae281b48da95d0105
+            command: ["node", "/scripts/configure.cjs"]
+            envFrom:
+              - secretRef:
+                  name: rewindarr-secret
+            securityContext: &securityContext
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+            resources:
+              requests:
+                cpu: 10m
+              limits:
+                memory: 128Mi
+        containers:
+          app:
+            image: *image
             env:
               TZ: Europe/Stockholm
               NEXT_PUBLIC_SITE_URL: https://rewindarr.plexuz.xyz
@@ -44,10 +62,7 @@ spec:
                   timeoutSeconds: 5
                   failureThreshold: 3
               readiness: *probes
-            securityContext:
-              allowPrivilegeEscalation: false
-              readOnlyRootFilesystem: true
-              capabilities: { drop: ["ALL"] }
+            securityContext: *securityContext
             resources:
               requests:
                 cpu: 10m
@@ -75,6 +90,14 @@ spec:
               - name: *app
                 port: *port
     persistence:
+      scripts:
+        type: configMap
+        name: rewindarr-config
+        advancedMounts:
+          app:
+            configure:
+              - path: /scripts
+                readOnly: true
       config:
         existingClaim: *app
         globalMounts:
